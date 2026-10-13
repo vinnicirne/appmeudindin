@@ -337,7 +337,7 @@ export default function HomeClient() {
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
-              Mês Completo
+              Mês
             </button>
             <button
               type="button"

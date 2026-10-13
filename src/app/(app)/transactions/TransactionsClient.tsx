@@ -429,7 +429,7 @@ export default function TransactionsClient() {
                 : 'bg-muted/70 text-muted-foreground hover:bg-muted'
             }`}
           >
-            Mês Completo
+            Mês
           </button>
           <button
             type="button"
