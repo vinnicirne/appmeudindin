@@ -22,6 +22,8 @@ export default function SidebarClient({ isAdmin, isAffiliate }: Props) {
 
       <nav className="flex flex-col gap-2 flex-1">
         <NavItem href="/" icon="home" label="Início" active={pathname === '/'} />
+        <NavItem href="/saude-financeira" icon="space_dashboard" label="Saúde Financeira" active={pathname === '/saude-financeira'} />
+        <NavItem href="/reports" icon="summarize" label="Relatórios" active={pathname === '/reports'} />
         <NavItem href="/graphics" icon="pie_chart" label="Gráficos" active={pathname === '/graphics'} />
         <NavItem href="/transactions" icon="receipt_long" label="Extrato" active={pathname === '/transactions'} />
         
@@ -50,13 +52,14 @@ function NavItem({ href, icon, label, active = false }: { href: string; icon: st
   return (
     <Link
       href={href}
+      aria-current={active ? 'page' : undefined}
       className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-colors font-medium ${
         active 
           ? 'bg-primary/10 text-primary font-bold' 
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       }`}
     >
-      <span className="material-symbols-outlined text-[20px]">{icon}</span>
+      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{icon}</span>
       <span className="text-sm">{label}</span>
     </Link>
   );

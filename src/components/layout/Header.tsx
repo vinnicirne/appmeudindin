@@ -3,47 +3,23 @@
 import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { requestForToken } from '@/utils/firebase/firebase';
-import { toast } from 'react-hot-toast';
+import { enablePushWithFeedback } from '@/utils/firebase/firebase';
 import { ThemeToggleIcon } from '@/components/ThemeToggleIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface HeaderProps {
+  accountId: string;
   isAdmin?: boolean;
   isAffiliate?: boolean;
 }
 
-export function Header({ isAdmin, isAffiliate }: HeaderProps) {
+export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   function handleSearchClick() {
     router.push('/transactions');
-  }
-
-  async function handleNotificationsClick() {
-    toast.loading('Configurando notificações...', { id: 'push' });
-    try {
-      const { token, error } = await requestForToken();
-      if (token) {
-        const apiRes = await fetch('/api/push/save-token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token })
-        });
-        const res = await apiRes.json();
-        if (res?.success) {
-          toast.success('Notificações ativadas com sucesso!', { id: 'push' });
-        } else {
-          toast.error(res?.error || 'Erro ao salvar no banco.', { id: 'push' });
-        }
-      } else {
-        toast.error(error || 'Permissão negada ou não suportado.', { id: 'push' });
-      }
-    } catch (e: any) {
-      toast.error(e?.message || 'Falha ao configurar notificações.', { id: 'push' });
-    }
   }
 
   return (
@@ -79,7 +55,7 @@ export function Header({ isAdmin, isAffiliate }: HeaderProps) {
           </button>
           
           <button 
-            onClick={handleNotificationsClick}
+            onClick={() => enablePushWithFeedback(accountId)}
             title="Alertas & Notificações"
             className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-muted transition-colors relative"
           >
@@ -131,10 +107,17 @@ export function Header({ isAdmin, isAffiliate }: HeaderProps) {
                 <nav className="flex flex-col gap-2">
                   <DrawerItem 
                     href="/" 
-                    icon="home" 
-                    label="Início" 
+                    icon="home"
+                    label="Início"
                     active={pathname === '/'} 
                     onClick={() => setIsMenuOpen(false)} 
+                  />
+                  <DrawerItem
+                    href="/saude-financeira"
+                    icon="space_dashboard"
+                    label="Saúde Financeira"
+                    active={pathname === '/saude-financeira'}
+                    onClick={() => setIsMenuOpen(false)}
                   />
                   <DrawerItem 
                     href="/graphics" 
@@ -185,7 +168,7 @@ export function Header({ isAdmin, isAffiliate }: HeaderProps) {
                   <DrawerItem 
                     href="/reports" 
                     icon="summarize" 
-                    label="Relatórios PDF" 
+                    label="Relatórios"
                     active={pathname === '/reports'} 
                     onClick={() => setIsMenuOpen(false)} 
                   />
@@ -223,13 +206,14 @@ function DrawerItem({ href, icon, label, active = false, onClick }: { href: stri
     <Link
       href={href}
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
       className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all font-bold text-sm ${
         active
           ? 'bg-primary text-primary-foreground shadow-md'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       }`}
     >
-      <span className="material-symbols-outlined text-2xl">{icon}</span>
+      <span aria-hidden="true" className="material-symbols-outlined text-2xl">{icon}</span>
       <span>{label}</span>
     </Link>
   );

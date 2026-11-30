@@ -2,6 +2,10 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
+  // A rotina autentica a chamada com CRON_SECRET, sem sessão de usuário.
+  if (request.nextUrl.pathname === '/api/cron/daily-notifications') return NextResponse.next()
+  if (request.nextUrl.pathname === '/api/push/save-token') return NextResponse.next()
+
   try {
     let supabaseResponse = NextResponse.next({
       request,
@@ -25,7 +29,7 @@ export async function updateSession(request: NextRequest) {
             return request.cookies.getAll()
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
             supabaseResponse = NextResponse.next({
               request,
             })

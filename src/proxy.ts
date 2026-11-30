@@ -7,6 +7,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|json|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|(?:firebase-messaging-sw|sw|workbox-[^/]+)\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|json|ico)$).*)',
   ],
 }

@@ -1,70 +1,132 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getMessaging, getToken, isSupported } from "firebase/messaging";
+import type { MessagePayload } from 'firebase/messaging'
+import toast from 'react-hot-toast'
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyAaqCfyvVXRFyPjCZ8slK1rfcbKt5E2ixo",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "meu-dindin-46845.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "meu-dindin-46845",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "meu-dindin-46845.firebasestorage.app",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "204395222070",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:204395222070:web:1096d8cdac6c9778a73497"
-};
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'meu-dindin-46845',
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '204395222070',
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:204395222070:web:1096d8cdac6c9778a73497',
+}
+const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || 'BKZuJ5WD0SesPlNJUE7FJkLNZqbKpbtvzTQITljisBvtneQ84qS35F9dDoAyaNoo_-KWAHD_bLUxCW0tYMPIQi8'
+const registrationOwnerKey = 'meudindin-push-account'
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+export function pushUnavailableReason() {
+  if (typeof window === 'undefined') return 'Notificações disponíveis no app.'
+  if (!window.isSecureContext) return 'Abra o app por HTTPS para ativar as notificações.'
 
-export const requestForToken = async (): Promise<{ token: string | null; error?: string }> => {
+  const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone
+  if (appleMobile && !standalone) return 'Adicione o Meu DinDin à Tela de Início e abra o app instalado.'
+
+  if (!('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
+    return 'Este navegador não oferece suporte a notificações push.'
+  }
+  return null
+}
+
+export function hasPushRegistration(accountId: string) {
   try {
-    if (typeof window === 'undefined') return { token: null, error: 'Execução no servidor' };
+    return localStorage.getItem(registrationOwnerKey) === accountId
+  } catch {
+    return false
+  }
+}
 
-    const supported = await isSupported();
-    if (!supported) {
-      console.warn('O navegador não suporta Firebase Messaging.');
-      return { token: null, error: 'Navegador não suporta notificações Push' };
+async function loadMessaging() {
+  const [app, messaging] = await Promise.all([import('firebase/app'), import('firebase/messaging')])
+  if (!await messaging.isSupported()) throw new Error('Este navegador não oferece suporte a notificações push.')
+  const name = 'meudindin-push'
+  const firebaseApp = app.getApps().find(entry => entry.name === name) || app.initializeApp(firebaseConfig, name)
+  return { sdk: messaging, instance: messaging.getMessaging(firebaseApp) }
+}
+
+async function registerPushWorker() {
+  const params = new URLSearchParams(firebaseConfig)
+  const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js?' + params, {
+    scope: '/firebase-cloud-messaging-push-scope',
+    updateViaCache: 'none',
+  })
+
+  if (registration.active?.state === 'activated') return registration
+  const worker = registration.installing || registration.waiting || registration.active
+  if (!worker) throw new Error('O serviço de notificações não iniciou. Tente novamente.')
+
+  await new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => finish(new Error('O serviço de notificações demorou para iniciar. Tente novamente.')), 12_000)
+    function finish(error?: Error) {
+      clearTimeout(timer)
+      worker?.removeEventListener('statechange', onStateChange)
+      if (error) reject(error)
+      else resolve()
     }
+    function onStateChange() {
+      if (worker?.state === 'activated') finish()
+      if (worker?.state === 'redundant') finish(new Error('O serviço de notificações não iniciou. Tente novamente.'))
+    }
+    worker.addEventListener('statechange', onStateChange)
+    onStateChange()
+  })
+  return registration
+}
 
-    const permission = await Notification.requestPermission();
+export async function syncPushRegistration(accountId: string) {
+  const [{ sdk, instance }, registration] = await Promise.all([loadMessaging(), registerPushWorker()])
+  const token = await sdk.getToken(instance, { vapidKey, serviceWorkerRegistration: registration })
+  if (!token) throw new Error('Não foi possível registrar este dispositivo no Firebase.')
+
+  const response = await fetch('/api/push/save-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, accountId }),
+  })
+  const result = await response.json().catch(() => ({}))
+  if (!response.ok || !result.success) throw new Error(result.error || 'Não foi possível salvar as notificações. Entre novamente e tente outra vez.')
+
+  try {
+    localStorage.setItem(registrationOwnerKey, accountId)
+  } catch {
+    // O cadastro no servidor já foi concluído.
+  }
+  window.dispatchEvent(new Event('meudindin-push-registered'))
+}
+
+export async function enablePushWithFeedback(accountId: string) {
+  const toastId = 'push-registration'
+  const unavailable = pushUnavailableReason()
+  if (unavailable) {
+    toast.error(unavailable, { id: toastId })
+    return false
+  }
+
+  try {
+    // No iOS, o pedido de permissão precisa começar no clique do usuário.
+    const permission = Notification.permission === 'default'
+      ? await Notification.requestPermission()
+      : Notification.permission
     if (permission !== 'granted') {
-      return { token: null, error: 'Permissão não concedida no navegador' };
+      toast.error(
+        permission === 'denied' ? 'Permita as notificações deste app nas configurações do dispositivo.' : 'Permissão para notificações não concedida.',
+        { id: toastId },
+      )
+      return false
     }
 
-    const messaging = getMessaging(app);
-
-    // Registra explicitamente o Service Worker do Firebase
-    let registration: ServiceWorkerRegistration | undefined = undefined;
-    if ('serviceWorker' in navigator) {
-      try {
-        registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-        await navigator.serviceWorker.ready;
-      } catch (swErr) {
-        console.warn('Não foi possível registrar explicitamente o SW, tentando padrão:', swErr);
-      }
-    }
-
-    const currentToken = await getToken(messaging, { 
-      vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || 'BKZuJ5WD0SesPlNJUE7FJkLNZqbKpbtvzTQITljisBvtneQ84qS35F9dDoAyaNoo_-KWAHD_bLUxCW0tYMPIQi8',
-      serviceWorkerRegistration: registration
-    });
-    
-    if (currentToken) {
-      return { token: currentToken };
-    } else {
-      return { token: null, error: 'Não foi possível gerar a chave de notificação FCM' };
-    }
-  } catch (error: any) {
-    console.error('Erro ao obter token do FCM:', error);
-    return { token: null, error: error?.message || 'Erro inesperado no Firebase' };
+    toast.loading('Configurando notificações…', { id: toastId })
+    await syncPushRegistration(accountId)
+    toast.success('Notificações ativadas neste dispositivo.', { id: toastId })
+    return true
+  } catch (error) {
+    const message = error instanceof Error && !('code' in error) && error.name !== 'TypeError'
+      ? error.message
+      : 'Falha ao registrar as notificações. Verifique a conexão e tente novamente.'
+    toast.error(message, { id: toastId })
+    return false
   }
-};
+}
 
-export const onMessageListener = (callback: (payload: any) => void) => {
-  if (typeof window !== 'undefined') {
-    const messaging = getMessaging(app);
-    import("firebase/messaging").then(({ onMessage }) => {
-      onMessage(messaging, (payload) => {
-        callback(payload);
-      });
-    });
-  }
-};
-
-export { app };
+export async function listenForPush(callback: (payload: MessagePayload) => void) {
+  const { sdk, instance } = await loadMessaging()
+  return sdk.onMessage(instance, callback)
+}

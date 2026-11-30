@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
+import { currentReportPeriod } from '@/lib/spendingReport'
 import ReportsClient from './ReportsClient'
 
 export default async function ReportsPage() {
@@ -8,5 +9,5 @@ export default async function ReportsPage() {
 
   if (!user) redirect('/login')
 
-  return <ReportsClient />
+  return <ReportsClient key={user.id} accountId={user.id} defaultPeriod={currentReportPeriod()} view="reports" />
 }

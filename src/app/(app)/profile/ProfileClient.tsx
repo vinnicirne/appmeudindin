@@ -3,10 +3,10 @@
 import { motion } from 'framer-motion';
 import { logoutAction } from '@/app/actions/authActions';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { requestForToken } from '@/utils/firebase/firebase';
+import { enablePushWithFeedback } from '@/utils/firebase/firebase';
 import { toast } from 'react-hot-toast';
 
 interface Props {
@@ -46,34 +46,6 @@ export default function ProfileClient({
     } else {
       router.push('/login');
       router.refresh();
-    }
-  }
-
-  async function handleTogglePush() {
-    toast.loading('Configurando notificações...', { id: 'push-profile' });
-    try {
-      const { token, error } = await requestForToken();
-      if (!token) {
-        toast.error(error || 'Permissão negada ou não suportado.', { id: 'push-profile' });
-        return;
-      }
-
-      const apiRes = await fetch('/api/push/save-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      });
-
-      const res = await apiRes.json().catch(() => ({}));
-      
-      if (!apiRes.ok || !res.success) {
-        toast.error(res.error || 'Erro ao salvar token.', { id: 'push-profile' });
-        return;
-      }
-
-      toast.success('Notificações ativadas com sucesso!', { id: 'push-profile' });
-    } catch (e) {
-      toast.error('Falha ao configurar notificações.', { id: 'push-profile' });
     }
   }
 
@@ -156,7 +128,7 @@ export default function ProfileClient({
 
 
           <button 
-            onClick={handleTogglePush}
+            onClick={() => enablePushWithFeedback(userId)}
             className="w-full flex items-center justify-between p-4 border-b border-border/50 hover:bg-muted/50 transition-colors text-left"
           >
             <div className="flex items-center gap-3">
@@ -268,7 +240,7 @@ export default function ProfileClient({
             </div>
 
             <p className="text-xs text-muted-foreground text-center mb-6">
-              Para exportar todas as suas transações, acesse a aba "Lançamentos" e use o botão de exportar (CSV).
+              Para exportar todas as suas transações, acesse a aba &quot;Lançamentos&quot; e use o botão de exportar (CSV).
             </p>
 
             <button 

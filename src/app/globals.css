@@ -57,6 +57,20 @@
   }
 }
 
+.app-shell:has([data-analysis-expanded]) > aside,
+.app-shell:has([data-analysis-expanded]) .app-shell-navigation {
+  display: none;
+}
+
+.app-shell:has([data-analysis-expanded]) .app-shell-content {
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+.app-shell:has([data-analysis-expanded]) .app-shell-content > div:has([data-analysis-expanded]) {
+  overflow: visible;
+}
+
 @layer base {
   :root {
     --background: #F8FAFC;

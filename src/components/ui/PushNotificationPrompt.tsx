@@ -1,72 +1,59 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { requestForToken } from '@/utils/firebase/firebase'
-import { saveFcmToken } from '@/app/actions/pushActions'
+import { enablePushWithFeedback, hasPushRegistration, listenForPush, pushUnavailableReason, syncPushRegistration } from '@/utils/firebase/firebase'
 import { toast } from 'react-hot-toast'
 
-export function PushNotificationPrompt() {
+export function PushNotificationPrompt({ accountId }: { accountId: string }) {
   const [showPrompt, setShowPrompt] = useState(false)
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'default') {
-        const timer = setTimeout(() => {
-          setShowPrompt(true)
-        }, 2000)
-        return () => clearTimeout(timer)
-      }
-    }
-  }, [])
+    if (pushUnavailableReason()) return
 
-  useEffect(() => {
-    import('@/utils/firebase/firebase').then(({ onMessageListener }) => {
-      onMessageListener((payload: any) => {
-        toast.success(`Notificação: ${payload?.notification?.title}`, {
-          icon: '🔔',
-          duration: 5000
-        });
-      });
-    });
-  }, [])
+    let disposed = false
+    let unsubscribe: (() => void) | undefined
+    const startListening = () => {
+      if (Notification.permission !== 'granted' || unsubscribe) return
+      listenForPush(payload => {
+        if (!hasPushRegistration(accountId)) return
+        const title = payload.notification?.title || payload.data?.title
+        const body = payload.notification?.body || payload.data?.body
+        if (title) toast([title, body].filter(Boolean).join('\n'), { icon: '🔔', duration: 6000 })
+      }).then(stop => {
+        if (disposed || unsubscribe) stop()
+        else unsubscribe = stop
+      }).catch(error => console.warn('Não foi possível ouvir notificações no app.', error))
+    }
+
+    const onRegistered = () => {
+      setShowPrompt(false)
+      startListening()
+    }
+    window.addEventListener('meudindin-push-registered', onRegistered)
+    startListening()
+    let timer: number | undefined
+    if (Notification.permission === 'granted' && hasPushRegistration(accountId)) {
+      syncPushRegistration(accountId).catch(error => {
+        console.warn('Não foi possível atualizar a inscrição push.', error)
+        if (!disposed) setShowPrompt(true)
+      })
+    } else if (Notification.permission !== 'denied') {
+      timer = window.setTimeout(() => {
+        if (!hasPushRegistration(accountId)) setShowPrompt(true)
+      }, 2000)
+    }
+
+    return () => {
+      disposed = true
+      unsubscribe?.()
+      window.clearTimeout(timer)
+      window.removeEventListener('meudindin-push-registered', onRegistered)
+    }
+  }, [accountId])
 
   async function handleAccept() {
     setShowPrompt(false)
-    toast.loading('Configurando avisos...', { id: 'push-prompt' })
-    try {
-      const { token, error } = await requestForToken()
-      if (token) {
-        let saved = false
-        // Tenta Server Action
-        try {
-          const res = await saveFcmToken(token)
-          if (res?.success) saved = true
-        } catch (e) {
-          console.warn('Fallback para API route de push...')
-        }
-
-        // Se falhou (cache PWA antigo dando 404 em server action), chama API REST direta
-        if (!saved) {
-          const apiRes = await fetch('/api/push/save-token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token })
-          })
-          const apiData = await apiRes.json()
-          if (apiData?.success) saved = true
-        }
-
-        if (saved) {
-          toast.success('Pronto! Avisos ativados com sucesso.', { id: 'push-prompt' })
-        } else {
-          toast.error('Erro ao salvar no banco. (SQL aplicado?)', { id: 'push-prompt' })
-        }
-      } else {
-        toast.error(error || 'Permissão não concedida.', { id: 'push-prompt' })
-      }
-    } catch (e: any) {
-      toast.error(e?.message || 'Erro ao configurar.', { id: 'push-prompt' })
-    }
+    await enablePushWithFeedback(accountId)
   }
 
   if (!showPrompt) return null
@@ -80,7 +67,7 @@ export function PushNotificationPrompt() {
         </div>
         <h3 className="text-xl font-black text-foreground tracking-tight">Ative os Alertas!</h3>
         <p className="text-sm text-muted-foreground font-medium mb-2 px-2">
-          Seja avisado exatamente quando sua fatura vencer ou quando o seu pagamento cair na conta.
+          Receba lembretes de contas a pagar e valores a receber neste dispositivo.
         </p>
         
         <div className="flex flex-col gap-2 w-full mt-2">

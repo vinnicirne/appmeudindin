@@ -41,17 +41,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex flex-col sm:flex-row min-h-screen w-full bg-background">
-      <PushNotificationPrompt />
+    <div className="app-shell flex flex-col sm:flex-row min-h-screen w-full bg-background">
+      <PushNotificationPrompt accountId={user.id} />
       <Sidebar />
-      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-20 sm:pb-0">
-        <Header isAdmin={isAdmin} isAffiliate={isAffiliate} />
+      <div className="app-shell-content flex-1 flex flex-col min-h-0 overflow-y-auto pb-20 sm:pb-0">
+        <div className="app-shell-navigation contents">
+          <Header accountId={user.id} isAdmin={isAdmin} isAffiliate={isAffiliate} />
+        </div>
         <SwipeNavigation>
           {children}
         </SwipeNavigation>
       </div>
-      <BottomNav />
-      <FloatingActionButton />
+      <div className="app-shell-navigation contents">
+        <BottomNav />
+        <FloatingActionButton />
+      </div>
     </div>
   );
 }
