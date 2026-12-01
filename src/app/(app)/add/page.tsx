@@ -7,6 +7,8 @@ import { addTransactionAction } from '@/app/actions/transactionActions';
 import { useState, useEffect, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
+import { useCategories } from '@/hooks/useCategories';
+import { buildCategoryOptions } from '@/lib/categoryUtils';
 
 const EXPENSE_QUICK_TAGS = ['Supermercado', 'Combustível', 'Restaurante', 'Farmácia', 'Lazer', 'Uber'];
 const INCOME_QUICK_TAGS = ['Salário', 'Freelance', 'Rendimentos', 'Venda', 'Reembolso'];
@@ -14,22 +16,7 @@ const INCOME_QUICK_TAGS = ['Salário', 'Freelance', 'Rendimentos', 'Venda', 'Ree
 
 
 function AddTransactionForm() {
-  const [CATEGORIES, setCATEGORIES] = useState<any[]>([]);
-
-  useEffect(() => {
-    import('@/app/actions/categoryActions').then((m) => {
-      m.getCategoriesAction().then((data: any) => {
-        if (data && data.length > 0) {
-          setCATEGORIES(data.map((c: any) => ({ id: c.id, label: c.label, icon: c.icon, color: `text-${c.color}` })));
-          // Previne id fantasma ('alimentacao' ou 'salario') caso tenham sido excluídos
-          setCategory(prev => {
-            const exists = data.some((c: any) => c.id === prev)
-            return exists ? prev : data[0].id
-          })
-        }
-      });
-    });
-  }, []);
+  const { data: categories, isPending: isLoadingCategories, isError: categoryLoadFailed } = useCategories();
 
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -40,7 +27,11 @@ function AddTransactionForm() {
   const [installments, setInstallments] = useState(2);
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState('alimentacao');
+  const [selectedCategory, setCategory] = useState('alimentacao');
+  const categoryOptions = buildCategoryOptions(categories ?? []);
+  const category = categoryOptions.some(option => option.id === selectedCategory)
+    ? selectedCategory
+    : categories?.find(option => !option.parent_id)?.id ?? categoryOptions[0]?.id ?? '';
   const [date, setDate] = useState(() => {
     const d = new Date();
     const year = d.getFullYear();
@@ -103,6 +94,7 @@ function AddTransactionForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!category) return;
     setLoading(true);
 
     const formData = new FormData();
@@ -307,20 +299,26 @@ function AddTransactionForm() {
 
         {/* Categoria */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-gray-600 dark:text-muted-foreground">
-            Categoria
-          </label>
+          <div className="flex justify-between gap-2">
+            <label htmlFor="transaction-category" className="text-xs font-bold text-gray-600 dark:text-muted-foreground">
+              Categoria
+            </label>
+            <Link href="/categories" className="text-xs font-bold text-primary hover:underline">
+              Minhas categorias
+            </Link>
+          </div>
           <div className="relative w-full">
             <select
+              id="transaction-category"
               value={category}
               onChange={e => setCategory(e.target.value)}
-              disabled={CATEGORIES.length === 0}
+              disabled={categoryOptions.length === 0}
               className="w-full px-4 py-3.5 bg-white dark:bg-card border border-blue-100 dark:border-border rounded-2xl shadow-sm appearance-none font-bold text-xs md:text-sm text-gray-800 dark:text-foreground outline-none focus:border-emerald-500 pr-10 disabled:opacity-50"
             >
-              {CATEGORIES.length === 0 ? (
-                <option value="">Carregando categorias...</option>
+              {categoryOptions.length === 0 ? (
+                <option value="">{isLoadingCategories ? 'Carregando categorias...' : categoryLoadFailed ? 'Erro ao carregar categorias' : 'Nenhuma categoria disponível'}</option>
               ) : (
-                CATEGORIES.map(cat => (
+                categoryOptions.map(cat => (
                   <option key={cat.id} value={cat.id}>
                     {cat.label}
                   </option>
@@ -418,7 +416,7 @@ function AddTransactionForm() {
         {/* Botão Salvar Transação */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !category}
           className="mt-2 w-full py-4 rounded-2xl bg-[#00875a] hover:bg-[#00744d] active:scale-[0.99] text-white font-black text-sm md:text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-700/20 transition-all disabled:opacity-50"
         >
           <span className="material-symbols-outlined text-lg">check</span>

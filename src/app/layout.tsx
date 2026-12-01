@@ -3,7 +3,6 @@ import { Plus_Jakarta_Sans, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
-import { QueryProvider } from "@/components/providers/QueryProvider";
 import { AppLock } from "@/components/ui/AppLock";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
@@ -85,26 +84,24 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <QueryProvider>
-            <AppLock />
-            {children}
-            <GlobalClickLogger />
-            <InstallPWA />
-            <Toaster 
-              position="top-center"
-              containerStyle={{ top: 80 }}
-              toastOptions={{
-                style: {
-                  borderRadius: '12px',
-                  background: 'var(--card)',
-                  color: 'var(--card-foreground)',
-                  border: '1px solid var(--border)',
-                  fontWeight: 'bold',
-                  fontSize: '14px',
-                },
-              }}
-            />
-          </QueryProvider>
+          <AppLock />
+          {children}
+          <GlobalClickLogger />
+          <InstallPWA />
+          <Toaster
+            position="top-center"
+            containerStyle={{ top: 80 }}
+            toastOptions={{
+              style: {
+                borderRadius: '12px',
+                background: 'var(--card)',
+                color: 'var(--card-foreground)',
+                border: '1px solid var(--border)',
+                fontWeight: 'bold',
+                fontSize: '14px',
+              },
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>

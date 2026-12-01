@@ -27,7 +27,7 @@ export async function getDashboardData() {
       .limit(2000)
       .order('date', { ascending: false }),
       
-    adminClient
+    supabase
       .from('categories')
       .select('*')
       .eq('is_active', true),

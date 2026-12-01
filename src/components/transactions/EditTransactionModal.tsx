@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { updateTransactionAction } from '@/app/actions/transactionActions'
 import { toast } from 'react-hot-toast'
+import { buildCategoryOptions, type Category } from '@/lib/categoryUtils'
 
 interface Transaction {
   id: string
@@ -16,7 +17,7 @@ interface Transaction {
   is_recurring?: boolean
 }
 
-const CATEGORIES = [
+const DEFAULT_CATEGORIES = [
   { id: 'alimentacao', label: 'Alimentação' },
   { id: 'transporte', label: 'Transporte' },
   { id: 'moradia', label: 'Moradia' },
@@ -28,6 +29,7 @@ const CATEGORIES = [
 
 interface EditTransactionModalProps {
   transaction: Transaction | null
+  categories?: Category[]
   isOpen: boolean
   onClose: () => void
   onSuccess: () => void
@@ -35,6 +37,7 @@ interface EditTransactionModalProps {
 
 export default function EditTransactionModal({
   transaction,
+  categories = DEFAULT_CATEGORIES,
   isOpen,
   onClose,
   onSuccess,
@@ -43,7 +46,9 @@ export default function EditTransactionModal({
 
   return (
     <EditTransactionForm
+      key={transaction.id}
       transaction={transaction}
+      categories={categories}
       onClose={onClose}
       onSuccess={onSuccess}
     />
@@ -52,10 +57,12 @@ export default function EditTransactionModal({
 
 function EditTransactionForm({
   transaction,
+  categories,
   onClose,
   onSuccess,
 }: {
   transaction: Transaction
+  categories: Category[]
   onClose: () => void
   onSuccess: () => void
 }) {
@@ -64,6 +71,7 @@ function EditTransactionForm({
   const [amount, setAmount] = useState(String(transaction.amount))
   const [description, setDescription] = useState(transaction.description)
   const [categoryId, setCategoryId] = useState(transaction.category_id)
+  const categoryOptions = buildCategoryOptions(categories)
   const [date, setDate] = useState(() => {
     try {
       const d = new Date(transaction.date)
@@ -258,7 +266,10 @@ function EditTransactionForm({
               onChange={e => setCategoryId(e.target.value)}
               className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground focus:outline-none focus:border-primary"
             >
-              {CATEGORIES.map(cat => (
+              {!categoryOptions.some(cat => cat.id === transaction.category_id) && (
+                <option value={transaction.category_id}>{transaction.category_id || 'Sem categoria'}</option>
+              )}
+              {categoryOptions.map(cat => (
                 <option key={cat.id} value={cat.id}>
                   {cat.label}
                 </option>

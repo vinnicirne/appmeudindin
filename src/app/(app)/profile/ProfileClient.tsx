@@ -161,6 +161,15 @@ export default function ProfileClient({
         </div>
 
         <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border/50">
+          <Link href="/categories" className="flex items-center justify-between p-4 border-b border-border/50 hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground">
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">category</span>
+              </div>
+              <p className="text-sm font-bold text-foreground">Minhas categorias</p>
+            </div>
+            <span className="material-symbols-outlined text-muted-foreground text-sm" aria-hidden="true">chevron_right</span>
+          </Link>
           <Link href="/help" className="flex items-center justify-between p-4 border-b border-border/50 hover:bg-muted/50 transition-colors">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground">

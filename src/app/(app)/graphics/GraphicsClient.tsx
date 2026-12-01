@@ -40,14 +40,17 @@ function formatCurrency(value: number) {
 }
 
 import { parseDateParts } from '@/lib/dateUtils'
-import { buildCategoryMap, buildCategoryColorsMap } from '@/lib/categoryUtils'
+import { buildCategoryMap, type Category } from '@/lib/categoryUtils'
 
 import { useDashboardData } from '@/hooks/useDashboardData'
+
+const EMPTY_CATEGORIES: Category[] = []
 
 export default function GraphicsClient() {
   const { data, isLoading } = useDashboardData()
   const transactions = data?.transactions || []
-  const dbCategories = data?.categories || []
+  const dbCategories = data?.categories ?? EMPTY_CATEGORIES
+  const categoryMap = useMemo(() => buildCategoryMap(dbCategories), [dbCategories])
 
 
   const today = new Date()
@@ -129,7 +132,7 @@ export default function GraphicsClient() {
         const colorClass = dbCat?.color || 'bg-gray-400'
         return {
           key: catKey,
-          label: dbCat?.label || dbCat?.name || dbCat?.title || catKey.charAt(0).toUpperCase() + catKey.slice(1),
+          label: categoryMap[catKey] || catKey.charAt(0).toUpperCase() + catKey.slice(1),
           icon: dbCat?.icon || 'category',
           color: colorClass,
           hex: getHexColor(colorClass),
@@ -138,7 +141,7 @@ export default function GraphicsClient() {
         }
       })
       .sort((a, b) => b.amount - a.amount)
-  }, [currentMonthTransactions, totalExpense, dbCategories])
+  }, [currentMonthTransactions, totalExpense, dbCategories, categoryMap])
 
   // Evolução dos últimos 6 meses
   const sixMonthsHistory = useMemo(() => {

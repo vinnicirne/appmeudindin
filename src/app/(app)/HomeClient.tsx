@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { parseDateParts, formatDateBR, dateKey, formatNubankDate, groupTransactionsByDate, getTodayKey, getYesterdayKey } from '@/lib/dateUtils'
+import { buildCategoryMap, type Category } from '@/lib/categoryUtils'
 import dynamic from 'next/dynamic'
 const OnboardingTour = dynamic(() => import('@/components/ui/OnboardingTour').then(mod => mod.OnboardingTour), { ssr: false })
 
@@ -36,10 +37,12 @@ function formatCurrency(value: number) {
 import { useDashboardData } from '@/hooks/useDashboardData'
 import { useQueryClient } from '@tanstack/react-query'
 
+const EMPTY_CATEGORIES: Category[] = []
+
 export default function HomeClient() {
   const { data, isLoading } = useDashboardData()
   const transactions = data?.transactions || []
-  const dbCategories = data?.categories || []
+  const dbCategories = data?.categories ?? EMPTY_CATEGORIES
   const overallBalance = data?.overallBalance || 0
   const liquidBalance = data?.liquidBalance || 0
   const totalInVaults = data?.totalInVaults || 0
@@ -151,14 +154,7 @@ export default function HomeClient() {
   }, [filteredTransactions])
 
 
-  // Mapa real de categorias vindo do Supabase (ignora mock anterior)
-  const categoryMap = useMemo(() => {
-    const map: Record<string, string> = {}
-    dbCategories.forEach(cat => {
-      map[cat.slug || cat.id] = cat.label || cat.name || cat.title || 'Outros'
-    })
-    return map
-  }, [dbCategories])
+  const categoryMap = useMemo(() => buildCategoryMap(dbCategories), [dbCategories])
 
   async function handleDelete(id: string, e?: React.MouseEvent) {
     e?.stopPropagation()
@@ -552,6 +548,7 @@ export default function HomeClient() {
       {/* Modal de Edição & Baixa */}
       <EditTransactionModal
         transaction={editingTransaction}
+        categories={dbCategories}
         isOpen={Boolean(editingTransaction)}
         onClose={() => setEditingTransaction(null)}
         onSuccess={() => {

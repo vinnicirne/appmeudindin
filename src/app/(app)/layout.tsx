@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { PushNotificationPrompt } from "@/components/ui/PushNotificationPrompt";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { SwipeNavigation } from "@/components/layout/SwipeNavigation";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -49,7 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Header accountId={user.id} isAdmin={isAdmin} isAffiliate={isAffiliate} />
         </div>
         <SwipeNavigation>
-          {children}
+          <QueryProvider key={user.id}>{children}</QueryProvider>
         </SwipeNavigation>
       </div>
       <div className="app-shell-navigation contents">

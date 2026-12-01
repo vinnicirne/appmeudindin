@@ -19,7 +19,7 @@ import {
   getYesterdayKey,
   MONTH_NAMES_PT
 } from '@/lib/dateUtils'
-import { buildCategoryMap, buildCategoryColorsMap } from '@/lib/categoryUtils'
+import { buildCategoryMap, buildCategoryColorsMap, type Category } from '@/lib/categoryUtils'
 
 interface Transaction {
   id: string
@@ -36,10 +36,12 @@ function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
+const EMPTY_CATEGORIES: Category[] = []
+
 export default function TransactionsClient() {
   const { data, isLoading } = useDashboardData()
   const transactions = data?.transactions || []
-  const dbCategories = data?.categories || []
+  const dbCategories = data?.categories ?? EMPTY_CATEGORIES
 
   const queryClient = useQueryClient()
   const [mounted, setMounted] = useState(false)
@@ -141,6 +143,15 @@ export default function TransactionsClient() {
 
   const categoryMap = useMemo(() => buildCategoryMap(dbCategories), [dbCategories])
   const categoryColorsMap = useMemo(() => buildCategoryColorsMap(dbCategories), [dbCategories])
+  const parentByCategory = useMemo(() => {
+    const parents = new Map<string, string>()
+    for (const category of dbCategories) {
+      if (!category.parent_id) continue
+      parents.set(category.id, category.parent_id)
+      if (category.slug) parents.set(category.slug, category.parent_id)
+    }
+    return parents
+  }, [dbCategories])
 
   const { filtered, totalIncome, totalExpense, liquid } = useMemo(() => {
     const list = transactions
@@ -164,7 +175,8 @@ export default function TransactionsClient() {
         if (activeType === 'Despesas' && t.type !== 'EXPENSE') return false
         if (activeType === 'Liquidados' && t.is_paid !== true) return false
         if (activeType === 'Pendentes' && t.is_paid === true) return false
-        if (activeCategory !== 'todas' && t.category_id !== activeCategory) return false
+        if (activeCategory !== 'todas' && t.category_id !== activeCategory &&
+            parentByCategory.get(t.category_id) !== activeCategory) return false
         
         if (deferredSearch) {
           const q = deferredSearch.toLowerCase().trim()
@@ -196,7 +208,7 @@ export default function TransactionsClient() {
       totalExpense: expense,
       liquid: income - expense,
     }
-  }, [transactions, year, month, activeType, activeCategory, deferredSearch, dateMode, filterDate, startDate, endDate, sortOrder, categoryMap])
+  }, [transactions, year, month, activeType, activeCategory, deferredSearch, dateMode, filterDate, startDate, endDate, sortOrder, categoryMap, parentByCategory])
 
   // Agrupamento por datas estilo Nubank
   const groupedTransactions = useMemo(() => {
@@ -208,8 +220,12 @@ export default function TransactionsClient() {
       const p = parseDateParts(t.date); 
       return p && p.year === year && p.month === month
     }).map(t => t.category_id))
-    return ['todas', ...Array.from(seen)]
-  }, [transactions, year, month])
+    for (const id of seen) {
+      const parent = parentByCategory.get(id)
+      if (parent) seen.add(parent)
+    }
+    return ['todas', ...seen]
+  }, [transactions, year, month, parentByCategory])
 
   const types = ['Todas', 'Receitas', 'Despesas', 'Liquidados', 'Pendentes']
 
@@ -832,7 +848,8 @@ export default function TransactionsClient() {
 
       {editingTransaction && (
         <EditTransactionModal
-          transaction={editingTransaction as any}
+          transaction={editingTransaction}
+          categories={dbCategories}
           isOpen={!!editingTransaction}
           onClose={() => setEditingTransaction(null)}
           onSuccess={() => queryClient.invalidateQueries({ queryKey: ['dashboardData'] })}

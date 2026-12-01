@@ -1,5 +1,7 @@
 ﻿'use client'
 
+import { buildCategoryMap, type Category } from '@/lib/categoryUtils'
+import { useCategories } from '@/hooks/useCategories'
 import { motion } from "framer-motion"
 import { useState, useMemo } from 'react'
 import { saveBudgetAction } from '@/app/actions/budgetActions'
@@ -19,6 +21,8 @@ interface Budget {
   amount: number
 }
 
+const EMPTY_CATEGORIES: Category[] = []
+
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
@@ -30,13 +34,12 @@ function formatCurrency(value: number) {
 
 export default function BudgetsClient({ 
   transactions, 
-  budgets: initialBudgets, 
-  dbCategories = [] 
+  budgets: initialBudgets
 }: { 
   transactions: Transaction[]
   budgets: Budget[]
-  dbCategories?: any[] 
 }) {
+  const { data: dbCategories = EMPTY_CATEGORIES } = useCategories()
   const [budgets, setBudgets] = useState<Budget[]>(initialBudgets)
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
@@ -60,11 +63,12 @@ export default function BudgetsClient({
 
   // Memo robusto e único para categories
   const categoryInfoMap = useMemo(() => {
+    const labels = buildCategoryMap(dbCategories)
     const map: Record<string, { label: string; icon: string; color: string }> = {}
     for (const c of dbCategories) {
       const colorClass = c.color || 'bg-gray-500'
       const info = {
-        label: c.label || c.name || c.title || c.slug || 'Categoria',
+        label: labels[c.id],
         icon: c.icon || 'category',
         color: `${colorClass} text-white shadow-sm`,
       }

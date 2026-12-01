@@ -17,14 +17,14 @@ export default async function AdminCategoriesPage() {
   const { data: userData } = await supabase.from('users').select('role').eq('id', user.id).single()
   if (userData?.role !== 'admin') redirect('/')
 
-  const { data: categories } = await adminClient.from('categories').select('*').order('created_at', { ascending: true })
+  const { data: categories } = await adminClient.from('categories').select('*').is('user_id', null).order('created_at', { ascending: true })
 
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-5xl mx-auto w-full">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground">Gerenciar Categorias</h1>
         <p className="text-xs md:text-sm text-muted-foreground">
-          Crie ou edite as categorias globais usadas em Lançamentos e Metas.
+          Gerencie as categorias e subcategorias globais usadas em lançamentos e metas.
         </p>
       </div>
       <CategoriesClient initialCategories={categories || []} />

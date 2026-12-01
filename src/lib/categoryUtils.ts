@@ -1,14 +1,49 @@
-﻿export function buildCategoryMap(dbCategories: any[]): Record<string, string> {
-  const map: Record<string, string> = {}
+﻿export interface Category {
+  id: string
+  parent_id?: string | null
+  user_id?: string | null
+  slug?: string | null
+  label?: string | null
+  name?: string | null
+  title?: string | null
+  color?: string | null
+  icon?: string | null
+}
+
+function categoryLabel(category: Category) {
+  return category.label || category.name || category.title || category.slug || 'Sem categoria'
+}
+
+export function buildCategoryMap(dbCategories: Category[]): Record<string, string> {
+  const categoriesById = new Map(dbCategories.map(category => [category.id, category]))
+  const map: Record<string, string> = Object.create(null)
   for (const cat of dbCategories) {
-    const label = cat.label || cat.name || cat.title || cat.slug || 'Sem categoria'
+    const parent = cat.parent_id ? categoriesById.get(cat.parent_id) : undefined
+    const label = parent ? `${categoryLabel(parent)} › ${categoryLabel(cat)}` : categoryLabel(cat)
     if (cat.id) map[cat.id] = label
     if (cat.slug) map[cat.slug] = label
   }
   return map
 }
 
-export function buildCategoryColorsMap(dbCategories: any[]): Record<string, string> {
+export function buildCategoryOptions(categories: Category[]) {
+  const labels = buildCategoryMap(categories)
+  const childrenByParent = new Map<string, Category[]>()
+  for (const category of categories) {
+    if (!category.parent_id) continue
+    const children = childrenByParent.get(category.parent_id) ?? []
+    children.push(category)
+    childrenByParent.set(category.parent_id, children)
+  }
+
+  const ids = new Set(categories.map(category => category.id))
+  return categories
+    .filter(category => !category.parent_id || !ids.has(category.parent_id))
+    .flatMap(category => [category, ...(childrenByParent.get(category.id) ?? [])])
+    .map(category => ({ id: category.id, label: labels[category.id] }))
+}
+
+export function buildCategoryColorsMap(dbCategories: Category[]): Record<string, string> {
   const map: Record<string, string> = {}
   for (const cat of dbCategories) {
     const color = cat.color || 'bg-gray-400'

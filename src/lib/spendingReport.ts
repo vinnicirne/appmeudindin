@@ -1,3 +1,4 @@
+import { buildCategoryMap, type Category } from './categoryUtils'
 import { dateKey, formatDateBR, SHORT_MONTHS_PT } from './dateUtils'
 
 export interface ReportPeriod {
@@ -15,13 +16,7 @@ export interface ReportTransaction {
   is_paid: boolean | null
 }
 
-export interface ReportCategory {
-  id: string
-  slug?: string
-  label?: string
-  name?: string
-  title?: string
-}
+export type ReportCategory = Category
 
 export interface ReportFilters {
   type: 'ALL' | ReportTransaction['type']
@@ -68,9 +63,13 @@ export function reportType(transaction: ReportTransaction) {
 const withoutAccents = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function categorizeReportRows(transactions: ReportTransaction[], categories: ReportCategory[]) {
+  const labels = buildCategoryMap(categories)
   const categoryById = new Map<string, { id: string; label: string }>()
   for (const category of categories) {
-    const entry = { id: category.id, label: category.label || category.name || category.title || category.slug || category.id }
+    const label = category.parent_id
+      ? labels[category.id]
+      : category.label || category.name || category.title || category.slug || category.id
+    const entry = { id: category.id, label }
     categoryById.set(category.id, entry)
     if (category.slug) categoryById.set(category.slug, entry)
   }
