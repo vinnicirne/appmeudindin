@@ -20,7 +20,7 @@ function AddTransactionForm() {
   const { data: catalog, isError: categoryLoadFailed, isFetching: isLoadingCategories, refetch: reloadCategories } = useCategories();
   const preferences = useTransactionCategoryPreferences();
   const categories = catalog?.categories;
-  const hiddenCategoryIds = new Set(preferences.data ?? []);
+  const visibleCategoryIds = new Set(preferences.data ?? []);
   const categorySettingsPending = preferences.data === undefined;
   const categorySettingsFailed = categorySettingsPending && preferences.isError;
   const categorySettingsFetching = isLoadingCategories || preferences.isFetching;
@@ -37,8 +37,8 @@ function AddTransactionForm() {
   const [selectedCategory, setCategory] = useState('alimentacao');
   const categoryOptions = categorySettingsPending
     ? []
-    : buildCategoryOptions(categories ?? []).filter(option => !hiddenCategoryIds.has(option.id));
-  const defaultCategory = categorySettingsPending ? undefined : categories?.find(option => !option.parent_id && !hiddenCategoryIds.has(option.id));
+    : buildCategoryOptions(categories ?? []).filter(option => visibleCategoryIds.has(option.id));
+  const defaultCategory = categorySettingsPending ? undefined : categories?.find(option => !option.parent_id && visibleCategoryIds.has(option.id));
   const category = categoryOptions.some(option => option.id === selectedCategory)
     ? selectedCategory
     : defaultCategory?.id ?? categoryOptions[0]?.id ?? '';
@@ -348,9 +348,11 @@ function AddTransactionForm() {
                   </>
                 ) : !catalog || categorySettingsPending ? (
                   <p role="status">{categorySettingsFetching ? 'Carregando categorias…' : 'Aguardando conexão para carregar categorias…'}</p>
+                ) : preferences.data === null ? (
+                  <p role="alert">A seleção de categorias depende de uma atualização do banco de dados.</p>
                 ) : catalog.categories.length > 0 ? (
                   <>
-                    <p>Nenhuma categoria está visível. Marque as categorias que deseja usar.</p>
+                    <p>Escolha as categorias que deseja usar e salve a seleção.</p>
                     <Link href="/categories#categorias-visiveis" className="inline-block font-bold text-primary hover:underline">
                       Escolher categorias
                     </Link>

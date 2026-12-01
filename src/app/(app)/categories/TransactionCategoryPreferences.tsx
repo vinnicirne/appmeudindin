@@ -13,19 +13,19 @@ export default function TransactionCategoryPreferences({ options }: { options: C
   const [search, setSearch] = useState('')
   const queryClient = useQueryClient()
   const save = useMutation({
-    mutationFn: async (hiddenIds: string[]) => {
-      const result = await saveTransactionCategoryPreferences(hiddenIds)
+    mutationFn: async (selectedIds: string[]) => {
+      const result = await saveTransactionCategoryPreferences(selectedIds)
       if (result.error) throw new Error(result.error)
-      return hiddenIds
+      return selectedIds
     },
-    onSuccess: hiddenIds => {
-      queryClient.setQueryData(transactionCategoryPreferencesKey, hiddenIds)
+    onSuccess: selectedIds => {
+      queryClient.setQueryData(transactionCategoryPreferencesKey, selectedIds)
       setDraft(null)
     },
   })
 
-  const hidden = draft ?? new Set(saved ?? [])
-  const shownCount = options.filter(option => !hidden.has(option.id)).length
+  const selected = draft ?? new Set(saved ?? [])
+  const shownCount = options.filter(option => selected.has(option.id)).length
   const searchTerm = normalize(search.trim())
   const matches = options.filter(option => normalize(option.label).includes(searchTerm))
 
@@ -33,8 +33,8 @@ export default function TransactionCategoryPreferences({ options }: { options: C
     save.reset()
     setDraft(previous => {
       const next = new Set(previous ?? saved ?? [])
-      if (visible) next.delete(id)
-      else next.add(id)
+      if (visible) next.add(id)
+      else next.delete(id)
       return saved && next.size === saved.length && saved.every(value => next.has(value)) ? null : next
     })
   }
@@ -43,7 +43,7 @@ export default function TransactionCategoryPreferences({ options }: { options: C
     <section id="categorias-visiveis" aria-labelledby="transaction-category-preferences-title" className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
       <div>
         <h2 id="transaction-category-preferences-title" className="text-base font-bold text-foreground">Categorias em novos lançamentos</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Marque as categorias e subcategorias que você quer ver no formulário.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Marque as categorias e subcategorias que deseja usar e salve a seleção. Somente as marcadas aparecem em novos lançamentos.</p>
       </div>
 
       {saved === undefined ? (
@@ -71,12 +71,12 @@ export default function TransactionCategoryPreferences({ options }: { options: C
             <input type="search" value={search} onChange={event => setSearch(event.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm" />
           </label>
           <fieldset disabled={save.isPending} className="max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border">
-            <legend className="sr-only">Categorias disponíveis</legend>
+            <legend className="sr-only">Todas as categorias disponíveis</legend>
             {matches.length === 0 ? (
               <p className="px-3 py-3 text-sm text-muted-foreground">Nenhuma categoria encontrada.</p>
             ) : matches.map(option => (
               <label key={option.id} className="flex cursor-pointer items-center gap-3 px-3 py-3 text-sm">
-                <input type="checkbox" checked={!hidden.has(option.id)} onChange={event => toggleCategory(option.id, event.target.checked)} className="size-4 shrink-0 accent-primary" />
+                <input type="checkbox" checked={selected.has(option.id)} onChange={event => toggleCategory(option.id, event.target.checked)} className="size-4 shrink-0 accent-primary" />
                 <span className="min-w-0 flex-1 break-words">{option.label}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{option.personal ? 'Pessoal' : 'Padrão'}</span>
               </label>
@@ -87,7 +87,7 @@ export default function TransactionCategoryPreferences({ options }: { options: C
             <button
               type="button"
               disabled={!draft || save.isPending}
-              onClick={() => save.mutate([...hidden])}
+              onClick={() => save.mutate([...selected])}
               className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
             >
               {save.isPending ? 'Salvando…' : 'Salvar seleção'}

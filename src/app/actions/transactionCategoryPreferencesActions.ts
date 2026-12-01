@@ -4,6 +4,9 @@ import { createClient } from '@/utils/supabase/server'
 
 const preferencesTable = 'transaction_category_preferences'
 
+// Category IDs have no colon. The prefix distinguishes a saved selection from a legacy exclusion list.
+const selectedCategoriesVersion = 'selected-category-ids:v1'
+
 function isMissingPreferencesTable(code: string) {
   return code === '42P01' || code === 'PGRST205'
 }
@@ -20,11 +23,22 @@ export async function getTransactionCategoryPreferences(): Promise<string[] | nu
 
   if (error && isMissingPreferencesTable(error.code)) return null
   if (error) throw new Error('Não foi possível carregar as preferências.')
-  return data?.hidden_category_ids ?? []
+  if (!data) return []
+
+  const [version, ...ids] = data.hidden_category_ids as string[]
+  if (version === selectedCategoriesVersion) return ids
+
+  const { data: categories, error: categoriesError } = await supabase.from('categories')
+    .select('id')
+    .eq('is_active', true)
+
+  if (categoriesError) throw new Error('Não foi possível carregar as preferências.')
+  const hidden = new Set<string>(data.hidden_category_ids)
+  return categories.filter(category => !hidden.has(category.id)).map(category => category.id)
 }
 
-export async function saveTransactionCategoryPreferences(hiddenIds: string[]) {
-  if (!Array.isArray(hiddenIds) || hiddenIds.length > 1000 || hiddenIds.some(id => typeof id !== 'string' || !id)) {
+export async function saveTransactionCategoryPreferences(selectedIds: string[]) {
+  if (!Array.isArray(selectedIds) || selectedIds.length > 1000 || selectedIds.some(id => typeof id !== 'string' || !id || id === selectedCategoriesVersion)) {
     return { error: 'A seleção de categorias é inválida.' }
   }
 
@@ -34,7 +48,7 @@ export async function saveTransactionCategoryPreferences(hiddenIds: string[]) {
 
   const { error } = await supabase.from(preferencesTable).upsert({
     user_id: user.id,
-    hidden_category_ids: [...new Set(hiddenIds)],
+    hidden_category_ids: [selectedCategoriesVersion, ...new Set(selectedIds)],
   })
 
   if (error && isMissingPreferencesTable(error.code)) {
