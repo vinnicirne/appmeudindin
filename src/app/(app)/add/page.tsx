@@ -16,7 +16,8 @@ const INCOME_QUICK_TAGS = ['Salário', 'Freelance', 'Rendimentos', 'Venda', 'Ree
 
 
 function AddTransactionForm() {
-  const { data: categories, isPending: isLoadingCategories, isError: categoryLoadFailed } = useCategories();
+  const { data: catalog, isError: categoryLoadFailed, isFetching: isLoadingCategories, refetch: reloadCategories } = useCategories();
+  const categories = catalog?.categories;
 
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -299,36 +300,58 @@ function AddTransactionForm() {
 
         {/* Categoria */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex justify-between gap-2">
-            <label htmlFor="transaction-category" className="text-xs font-bold text-gray-600 dark:text-muted-foreground">
-              Categoria
-            </label>
-            <Link href="/categories" className="text-xs font-bold text-primary hover:underline">
-              Minhas categorias
-            </Link>
-          </div>
-          <div className="relative w-full">
-            <select
-              id="transaction-category"
-              value={category}
-              onChange={e => setCategory(e.target.value)}
-              disabled={categoryOptions.length === 0}
-              className="w-full px-4 py-3.5 bg-white dark:bg-card border border-blue-100 dark:border-border rounded-2xl shadow-sm appearance-none font-bold text-xs md:text-sm text-gray-800 dark:text-foreground outline-none focus:border-emerald-500 pr-10 disabled:opacity-50"
-            >
-              {categoryOptions.length === 0 ? (
-                <option value="">{isLoadingCategories ? 'Carregando categorias...' : categoryLoadFailed ? 'Erro ao carregar categorias' : 'Nenhuma categoria disponível'}</option>
-              ) : (
-                categoryOptions.map(cat => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.label}
-                  </option>
-                ))
-              )}
-            </select>
-            <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-base">
-              arrow_drop_down
-            </span>
-          </div>
+          {categoryOptions.length > 0 ? (
+            <>
+              <div className="flex justify-between gap-2">
+                <label htmlFor="transaction-category" className="text-xs font-bold text-gray-600 dark:text-muted-foreground">
+                  Categoria
+                </label>
+                <Link href="/categories" className="text-xs font-bold text-primary hover:underline">
+                  Minhas categorias
+                </Link>
+              </div>
+              <div className="relative w-full">
+                <select
+                  id="transaction-category"
+                  value={category}
+                  onChange={e => setCategory(e.target.value)}
+                  className="w-full px-4 py-3.5 bg-white dark:bg-card border border-blue-100 dark:border-border rounded-2xl shadow-sm appearance-none font-bold text-xs md:text-sm text-gray-800 dark:text-foreground outline-none focus:border-emerald-500 pr-10"
+                >
+                  {categoryOptions.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.label}</option>
+                  ))}
+                </select>
+                <span aria-hidden="true" className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-base">
+                  arrow_drop_down
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-xs font-bold text-gray-600 dark:text-muted-foreground">Categoria</p>
+              <div className="space-y-2 rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm">
+                {categoryLoadFailed ? (
+                  <>
+                    <p role="alert">Não foi possível carregar as categorias.</p>
+                    <button type="button" disabled={isLoadingCategories} onClick={() => reloadCategories()} className="font-bold text-primary hover:underline disabled:opacity-50">
+                      {isLoadingCategories ? 'Tentando novamente…' : 'Tentar novamente'}
+                    </button>
+                  </>
+                ) : !catalog ? (
+                  <p role="status">{isLoadingCategories ? 'Carregando categorias…' : 'Aguardando conexão para carregar categorias…'}</p>
+                ) : catalog.requiresMigration ? (
+                  <p role="alert">O cadastro de categorias depende de uma atualização do banco de dados.</p>
+                ) : (
+                  <>
+                    <p>Crie uma categoria para salvar este lançamento.</p>
+                    <Link href="/categories" className="inline-block font-bold text-primary hover:underline">
+                      Criar categoria
+                    </Link>
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Data de Início */}

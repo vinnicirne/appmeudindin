@@ -39,7 +39,8 @@ export default function BudgetsClient({
   transactions: Transaction[]
   budgets: Budget[]
 }) {
-  const { data: dbCategories = EMPTY_CATEGORIES } = useCategories()
+  const { data: catalog } = useCategories()
+  const dbCategories = catalog?.categories ?? EMPTY_CATEGORIES
   const [budgets, setBudgets] = useState<Budget[]>(initialBudgets)
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())

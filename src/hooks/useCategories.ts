@@ -6,10 +6,11 @@ export const categoriesQueryKey = ['categories'] as const
 export function useCategories() {
   return useQuery({
     queryKey: categoriesQueryKey,
+    retry: 1,
     queryFn: async () => {
-      const categories = await getCategoriesAction()
-      if (!categories) throw new Error('Não foi possível carregar as categorias.')
-      return categories
+      const catalog = await getCategoriesAction()
+      if (!catalog) throw new Error('Não foi possível carregar as categorias.')
+      return catalog
     },
   })
 }

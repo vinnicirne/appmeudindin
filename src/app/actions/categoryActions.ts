@@ -95,13 +95,31 @@ export async function deleteCategoryAction(id: string) {
   return { success: true }
 }
 
-export async function getCategoriesAction(): Promise<Category[] | null> {
+const migrationMessage = 'O cadastro de categorias pessoais depende de uma atualização do banco de dados.'
+
+function isCategoryMigrationMissing(error: { code: string, message: string } | null) {
+  return !!error
+    && ['42703', 'PGRST204'].includes(error.code)
+    && /\b(parent_id|user_id)\b/.test(error.message)
+}
+
+export async function getCategoriesAction(): Promise<{ categories: Category[], requiresMigration: boolean } | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  const { data } = await supabase.from('categories').select('*').eq('is_active', true)
-  return data
+  const { data: categories, error } = await supabase.from('categories').select('*').eq('is_active', true)
+  if (error || !categories) return null
+
+  if (categories.length > 0) {
+    const first = categories[0]
+    return { categories, requiresMigration: !('parent_id' in first && 'user_id' in first) }
+  }
+
+  const { error: schemaError } = await supabase.from('categories').select('parent_id,user_id').limit(0)
+  const requiresMigration = isCategoryMigrationMissing(schemaError)
+  if (schemaError && !requiresMigration) return null
+  return { categories, requiresMigration }
 }
 
 export async function createPersonalCategoryAction(
@@ -121,12 +139,14 @@ export async function createPersonalCategoryAction(
   }
 
   if (parentId) {
-    const { data: parent } = await supabase.from('categories')
+    const { data: parent, error } = await supabase.from('categories')
       .select('id')
       .eq('id', parentId)
       .eq('is_active', true)
       .is('parent_id', null)
       .maybeSingle()
+    if (isCategoryMigrationMissing(error)) return { status: 'error', message: migrationMessage }
+    if (error) return { status: 'error', message: 'Não foi possível verificar a categoria principal. Tente novamente.' }
     if (!parent) return { status: 'error', message: 'Selecione uma categoria principal disponível.' }
   }
 
@@ -140,6 +160,7 @@ export async function createPersonalCategoryAction(
     is_active: true,
   })
 
+  if (isCategoryMigrationMissing(error)) return { status: 'error', message: migrationMessage }
   if (error?.code === '23505') return { status: 'error', message: 'Você já tem uma categoria com esse nome nesse grupo.' }
   if (error?.code === '23503') return { status: 'error', message: 'Selecione uma categoria principal disponível.' }
   if (error) return { status: 'error', message: 'Não foi possível salvar a categoria. Tente novamente.' }
