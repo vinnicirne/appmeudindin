@@ -26,6 +26,7 @@ export default function SidebarClient({ isAdmin, isAffiliate }: Props) {
         <NavItem href="/reports" icon="summarize" label="Relatórios" active={pathname === '/reports'} />
         <NavItem href="/graphics" icon="pie_chart" label="Gráficos" active={pathname === '/graphics'} />
         <NavItem href="/transactions" icon="receipt_long" label="Extrato" active={pathname === '/transactions'} />
+        <NavItem href="/categories" icon="category" label="Minhas categorias" active={pathname === '/categories'} />
         
         {/* Adicionado a Caixinha apenas no Menu Lateral */}
         <NavItem href="/vaults" icon="account_balance" label="Caixinhas" active={pathname === '/vaults'} />

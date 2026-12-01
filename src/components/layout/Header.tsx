@@ -133,6 +133,13 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
                     active={pathname === '/transactions'} 
                     onClick={() => setIsMenuOpen(false)} 
                   />
+                  <DrawerItem
+                    href="/categories"
+                    icon="category"
+                    label="Minhas categorias"
+                    active={pathname === '/categories'}
+                    onClick={() => setIsMenuOpen(false)}
+                  />
                   <DrawerItem 
                     href="/vaults" 
                     icon="account_balance" 

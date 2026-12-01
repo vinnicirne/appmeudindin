@@ -8,6 +8,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { useCategories } from '@/hooks/useCategories';
+import { useTransactionCategoryPreferences } from '@/hooks/useTransactionCategoryPreferences';
 import { buildCategoryOptions } from '@/lib/categoryUtils';
 
 const EXPENSE_QUICK_TAGS = ['Supermercado', 'Combustível', 'Restaurante', 'Farmácia', 'Lazer', 'Uber'];
@@ -17,7 +18,12 @@ const INCOME_QUICK_TAGS = ['Salário', 'Freelance', 'Rendimentos', 'Venda', 'Ree
 
 function AddTransactionForm() {
   const { data: catalog, isError: categoryLoadFailed, isFetching: isLoadingCategories, refetch: reloadCategories } = useCategories();
+  const preferences = useTransactionCategoryPreferences();
   const categories = catalog?.categories;
+  const hiddenCategoryIds = new Set(preferences.data ?? []);
+  const categorySettingsPending = preferences.data === undefined;
+  const categorySettingsFailed = categorySettingsPending && preferences.isError;
+  const categorySettingsFetching = isLoadingCategories || preferences.isFetching;
 
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -29,10 +35,13 @@ function AddTransactionForm() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategory, setCategory] = useState('alimentacao');
-  const categoryOptions = buildCategoryOptions(categories ?? []);
+  const categoryOptions = categorySettingsPending
+    ? []
+    : buildCategoryOptions(categories ?? []).filter(option => !hiddenCategoryIds.has(option.id));
+  const defaultCategory = categorySettingsPending ? undefined : categories?.find(option => !option.parent_id && !hiddenCategoryIds.has(option.id));
   const category = categoryOptions.some(option => option.id === selectedCategory)
     ? selectedCategory
-    : categories?.find(option => !option.parent_id)?.id ?? categoryOptions[0]?.id ?? '';
+    : defaultCategory?.id ?? categoryOptions[0]?.id ?? '';
   const [date, setDate] = useState(() => {
     const d = new Date();
     const year = d.getFullYear();
@@ -306,8 +315,8 @@ function AddTransactionForm() {
                 <label htmlFor="transaction-category" className="text-xs font-bold text-gray-600 dark:text-muted-foreground">
                   Categoria
                 </label>
-                <Link href="/categories" className="text-xs font-bold text-primary hover:underline">
-                  Minhas categorias
+                <Link href="/categories#categorias-visiveis" className="text-xs font-bold text-primary hover:underline">
+                  Escolher categorias
                 </Link>
               </div>
               <div className="relative w-full">
@@ -330,21 +339,28 @@ function AddTransactionForm() {
             <>
               <p className="text-xs font-bold text-gray-600 dark:text-muted-foreground">Categoria</p>
               <div className="space-y-2 rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm">
-                {categoryLoadFailed ? (
+                {categoryLoadFailed || categorySettingsFailed ? (
                   <>
-                    <p role="alert">Não foi possível carregar as categorias.</p>
-                    <button type="button" disabled={isLoadingCategories} onClick={() => reloadCategories()} className="font-bold text-primary hover:underline disabled:opacity-50">
-                      {isLoadingCategories ? 'Tentando novamente…' : 'Tentar novamente'}
+                    <p role="alert">Não foi possível carregar as categorias ou suas preferências.</p>
+                    <button type="button" disabled={categorySettingsFetching} onClick={() => { reloadCategories(); preferences.refetch(); }} className="font-bold text-primary hover:underline disabled:opacity-50">
+                      {categorySettingsFetching ? 'Tentando novamente…' : 'Tentar novamente'}
                     </button>
                   </>
-                ) : !catalog ? (
-                  <p role="status">{isLoadingCategories ? 'Carregando categorias…' : 'Aguardando conexão para carregar categorias…'}</p>
+                ) : !catalog || categorySettingsPending ? (
+                  <p role="status">{categorySettingsFetching ? 'Carregando categorias…' : 'Aguardando conexão para carregar categorias…'}</p>
+                ) : catalog.categories.length > 0 ? (
+                  <>
+                    <p>Nenhuma categoria está visível. Marque as categorias que deseja usar.</p>
+                    <Link href="/categories#categorias-visiveis" className="inline-block font-bold text-primary hover:underline">
+                      Escolher categorias
+                    </Link>
+                  </>
                 ) : catalog.requiresMigration ? (
                   <p role="alert">O cadastro de categorias depende de uma atualização do banco de dados.</p>
                 ) : (
                   <>
                     <p>Crie uma categoria para salvar este lançamento.</p>
-                    <Link href="/categories" className="inline-block font-bold text-primary hover:underline">
+                    <Link href="/categories#criar-categoria" className="inline-block font-bold text-primary hover:underline">
                       Criar categoria
                     </Link>
                   </>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCategories } from '@/hooks/useCategories'
 import { buildCategoryOptions } from '@/lib/categoryUtils'
 import PersonalCategoryForm from './PersonalCategoryForm'
+import TransactionCategoryPreferences from './TransactionCategoryPreferences'
 
 export default function CategoriesPage() {
   const { data: catalog, isError, isFetching, refetch } = useCategories()
@@ -28,7 +29,7 @@ export default function CategoriesPage() {
   const options = buildCategoryOptions(categories)
   const mainIds = new Set(categories.filter(category => !category.parent_id).map(category => category.id))
   const personalIds = new Set(categories.filter(category => category.user_id).map(category => category.id))
-  const personal = options.filter(category => personalIds.has(category.id))
+  const preferenceOptions = options.map(option => ({ ...option, personal: personalIds.has(option.id) }))
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6 p-6">
@@ -37,30 +38,19 @@ export default function CategoriesPage() {
         <Link href="/add" className="text-sm font-bold text-primary hover:underline">Novo lançamento</Link>
       </header>
 
+      <TransactionCategoryPreferences options={preferenceOptions} />
+
       {requiresMigration ? (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
+        <div id="criar-categoria" className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
           <p role="alert">O cadastro de categorias pessoais depende de uma atualização do banco de dados.</p>
           <button type="button" disabled={isFetching} onClick={() => refetch()} className="font-bold text-primary hover:underline disabled:opacity-50">
             {isFetching ? 'Verificando…' : 'Verificar novamente'}
           </button>
         </div>
       ) : (
-        <PersonalCategoryForm parentOptions={options.filter(category => mainIds.has(category.id))} />
-      )}
-
-      {!requiresMigration && (
-        <section className="space-y-3" aria-labelledby="personal-categories-heading">
-          <h2 id="personal-categories-heading" className="text-base font-bold text-foreground">Categorias criadas</h2>
-          {personal.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Você ainda não criou categorias ou subcategorias.</p>
-          ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border bg-card">
-              {personal.map(category => (
-                <li key={category.id} className="px-4 py-3 text-sm font-medium text-card-foreground">{category.label}</li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div id="criar-categoria">
+          <PersonalCategoryForm parentOptions={options.filter(category => mainIds.has(category.id))} />
+        </div>
       )}
     </main>
   )
