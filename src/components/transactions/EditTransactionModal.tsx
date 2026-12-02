@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { updateTransactionAction } from '@/app/actions/transactionActions'
 import { toast } from 'react-hot-toast'
-import { buildCategoryOptions, type Category } from '@/lib/categoryUtils'
+import { buildCategoryMap, buildCategoryOptions, type Category } from '@/lib/categoryUtils'
 
 interface Transaction {
   id: string
@@ -267,7 +267,7 @@ function EditTransactionForm({
               className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground focus:outline-none focus:border-primary"
             >
               {!categoryOptions.some(cat => cat.id === transaction.category_id) && (
-                <option value={transaction.category_id}>{transaction.category_id || 'Sem categoria'}</option>
+                <option value={transaction.category_id}>{buildCategoryMap(categories)[transaction.category_id] || transaction.category_id || 'Sem categoria'}</option>
               )}
               {categoryOptions.map(cat => (
                 <option key={cat.id} value={cat.id}>

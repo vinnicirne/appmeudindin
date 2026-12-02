@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { useCategories } from '@/hooks/useCategories';
 import { useTransactionCategoryPreferences } from '@/hooks/useTransactionCategoryPreferences';
-import { buildCategoryOptions } from '@/lib/categoryUtils';
+import { buildCategoryOptions, isActiveCategory } from '@/lib/categoryUtils';
 
 const EXPENSE_QUICK_TAGS = ['Supermercado', 'Combustível', 'Restaurante', 'Farmácia', 'Lazer', 'Uber'];
 const INCOME_QUICK_TAGS = ['Salário', 'Freelance', 'Rendimentos', 'Venda', 'Reembolso'];
@@ -35,10 +35,11 @@ function AddTransactionForm() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategory, setCategory] = useState('alimentacao');
+  const availableCategoryOptions = buildCategoryOptions(categories ?? []);
   const categoryOptions = categorySettingsPending
     ? []
-    : buildCategoryOptions(categories ?? []).filter(option => visibleCategoryIds.has(option.id));
-  const defaultCategory = categorySettingsPending ? undefined : categories?.find(option => !option.parent_id && visibleCategoryIds.has(option.id));
+    : availableCategoryOptions.filter(option => visibleCategoryIds.has(option.id));
+  const defaultCategory = categorySettingsPending ? undefined : categories?.find(option => !option.parent_id && isActiveCategory(option) && visibleCategoryIds.has(option.id));
   const category = categoryOptions.some(option => option.id === selectedCategory)
     ? selectedCategory
     : defaultCategory?.id ?? categoryOptions[0]?.id ?? '';
@@ -350,7 +351,7 @@ function AddTransactionForm() {
                   <p role="status">{categorySettingsFetching ? 'Carregando categorias…' : 'Aguardando conexão para carregar categorias…'}</p>
                 ) : preferences.data === null ? (
                   <p role="alert">A seleção de categorias depende de uma atualização do banco de dados.</p>
-                ) : catalog.categories.length > 0 ? (
+                ) : availableCategoryOptions.length > 0 ? (
                   <>
                     <p>Escolha as categorias que deseja usar e salve a seleção.</p>
                     <Link href="/categories#categorias-visiveis" className="inline-block font-bold text-primary hover:underline">

@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { buildCategoryMap, type Category } from '@/lib/categoryUtils'
+import { buildCategoryMap, isActiveCategory, type Category } from '@/lib/categoryUtils'
 import { useCategories } from '@/hooks/useCategories'
 import { motion } from "framer-motion"
 import { useState, useMemo } from 'react'
@@ -65,12 +65,13 @@ export default function BudgetsClient({
   // Memo robusto e único para categories
   const categoryInfoMap = useMemo(() => {
     const labels = buildCategoryMap(dbCategories)
-    const map: Record<string, { label: string; icon: string; color: string }> = {}
+    const map: Record<string, { label: string; icon: string; color: string; active: boolean }> = {}
     for (const c of dbCategories) {
       const colorClass = c.color || 'bg-gray-500'
       const info = {
         label: labels[c.id],
         icon: c.icon || 'category',
+        active: isActiveCategory(c),
         color: `${colorClass} text-white shadow-sm`,
       }
       if (c.id) map[c.id] = info
@@ -96,8 +97,8 @@ export default function BudgetsClient({
   } = useMemo(() => {
     const spent: Record<string, number> = {}
 
-    for (const key of Object.keys(categoryInfoMap)) {
-      spent[key] = 0
+    for (const [key, info] of Object.entries(categoryInfoMap)) {
+      if (info.active) spent[key] = 0
     }
 
     for (const t of transactions) {

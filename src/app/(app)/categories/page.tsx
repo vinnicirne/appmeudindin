@@ -28,8 +28,19 @@ export default function CategoriesPage() {
   const { categories, requiresMigration } = catalog
   const options = buildCategoryOptions(categories)
   const mainIds = new Set(categories.filter(category => !category.parent_id).map(category => category.id))
-  const personalIds = new Set(categories.filter(category => category.user_id).map(category => category.id))
-  const preferenceOptions = options.map(option => ({ ...option, personal: personalIds.has(option.id) }))
+  const parents = options.filter(category => mainIds.has(category.id))
+  const categoriesById = new Map(categories.map(category => [category.id, category]))
+  const categoryIdsWithChildren = new Set(categories.map(category => category.parent_id))
+  const preferenceOptions = options.map(option => {
+    const category = categoriesById.get(option.id)
+    return {
+      ...option,
+      name: category?.label || category?.name || category?.title || option.label,
+      personal: Boolean(category?.user_id),
+      parentId: category?.parent_id,
+      hasChildren: categoryIdsWithChildren.has(option.id),
+    }
+  })
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6 p-6">
@@ -38,7 +49,7 @@ export default function CategoriesPage() {
         <Link href="/add" className="text-sm font-bold text-primary hover:underline">Novo lançamento</Link>
       </header>
 
-      <TransactionCategoryPreferences options={preferenceOptions} />
+      <TransactionCategoryPreferences options={preferenceOptions} parentOptions={parents} canManage={!requiresMigration} />
 
       {requiresMigration ? (
         <div id="criar-categoria" className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
@@ -49,7 +60,7 @@ export default function CategoriesPage() {
         </div>
       ) : (
         <div id="criar-categoria">
-          <PersonalCategoryForm parentOptions={options.filter(category => mainIds.has(category.id))} />
+          <PersonalCategoryForm parentOptions={parents} />
         </div>
       )}
     </main>

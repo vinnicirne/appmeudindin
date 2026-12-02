@@ -108,7 +108,7 @@ export async function getCategoriesAction(): Promise<{ categories: Category[], r
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  const { data: categories, error } = await supabase.from('categories').select('*').eq('is_active', true)
+  const { data: categories, error } = await supabase.from('categories').select('*').order('label').order('id')
   if (error || !categories) return null
 
   if (categories.length > 0) {
@@ -122,14 +122,16 @@ export async function getCategoriesAction(): Promise<{ categories: Category[], r
   return { categories, requiresMigration }
 }
 
-export async function createPersonalCategoryAction(
+export async function savePersonalCategoryAction(
   _previousState: { status: 'idle' | 'error' | 'success', message: string },
   formData: FormData,
 ): Promise<typeof _previousState> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { status: 'error', message: 'Entre na sua conta para criar categorias.' }
+  if (!user) return { status: 'error', message: 'Entre na sua conta para salvar categorias.' }
 
+  const idValue = formData.get('categoryId')
+  const id = typeof idValue === 'string' ? idValue.trim() : ''
   const labelValue = formData.get('label')
   const parentValue = formData.get('parentId')
   const label = typeof labelValue === 'string' ? labelValue.trim() : ''
@@ -137,6 +139,8 @@ export async function createPersonalCategoryAction(
   if (!label || label.length > 60) {
     return { status: 'error', message: 'Informe um nome com até 60 caracteres.' }
   }
+
+  if (id && id === parentId) return { status: 'error', message: 'Selecione outra categoria principal.' }
 
   if (parentId) {
     const { data: parent, error } = await supabase.from('categories')
@@ -150,20 +154,69 @@ export async function createPersonalCategoryAction(
     if (!parent) return { status: 'error', message: 'Selecione uma categoria principal disponível.' }
   }
 
-  const { error } = await getAdminClient().from('categories').insert({
-    id: crypto.randomUUID(),
-    user_id: user.id,
-    label,
-    parent_id: parentId,
-    icon: 'category',
-    color: 'bg-gray-500',
-    is_active: true,
+  const admin = getAdminClient()
+  const fields = { label, parent_id: parentId }
+  if (id) {
+    const { data: updated, error } = await admin.from('categories').update(fields)
+      .eq('id', id).eq('user_id', user.id).eq('is_active', true).select('id').maybeSingle()
+    if (error) return personalCategoryWriteError(error)
+    if (!updated) return { status: 'error', message: 'Categoria pessoal não encontrada.' }
+    return { status: 'success', message: 'Categoria atualizada.' }
+  }
+
+  const { error } = await admin.from('categories').insert({
+    ...fields, id: crypto.randomUUID(), user_id: user.id, icon: 'category', color: 'bg-gray-500', is_active: true,
   })
-
-  if (isCategoryMigrationMissing(error)) return { status: 'error', message: migrationMessage }
-  if (error?.code === '23505') return { status: 'error', message: 'Você já tem uma categoria com esse nome nesse grupo.' }
-  if (error?.code === '23503') return { status: 'error', message: 'Selecione uma categoria principal disponível.' }
-  if (error) return { status: 'error', message: 'Não foi possível salvar a categoria. Tente novamente.' }
-
+  if (error?.code === '23505') {
+    let matching = admin.from('categories').select('id,label').eq('user_id', user.id).eq('is_active', false)
+    matching = parentId ? matching.eq('parent_id', parentId) : matching.is('parent_id', null)
+    const { data: archived, error: lookupError } = await matching
+    if (lookupError) return personalCategoryWriteError(lookupError)
+    const previous = archived.find(category => category.label.trim().toLowerCase() === label.toLowerCase())
+    if (previous) {
+      const { data: restored, error: restoreError } = await admin.from('categories')
+        .update({ label, is_active: true }).eq('id', previous.id).eq('user_id', user.id)
+        .eq('is_active', false).select('id').maybeSingle()
+      if (restoreError) return personalCategoryWriteError(restoreError)
+      if (restored) return { status: 'success', message: 'Categoria restaurada.' }
+    }
+  }
+  if (error) return personalCategoryWriteError(error)
   return { status: 'success', message: parentId ? 'Subcategoria criada.' : 'Categoria criada.' }
+}
+
+function personalCategoryWriteError(error: { code: string, message: string }) {
+  const result = (message: string) => ({ status: 'error' as const, message })
+  if (isCategoryMigrationMissing(error)) return result(migrationMessage)
+  if (error.code === '23505') return result('Você já tem uma categoria com esse nome nesse grupo.')
+  if (error.code === '23503' && error.message.includes('categories_root_parent_fkey')) {
+    return result('Categorias com subcategorias precisam continuar como principais.')
+  }
+  if (error.code === '23503') return result('Selecione uma categoria principal disponível.')
+  return result('Não foi possível salvar a categoria. Tente novamente.')
+}
+
+export async function deletePersonalCategoryAction(id: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Entre na sua conta para excluir categorias.' }
+  if (typeof id !== 'string' || !id) return { error: 'Categoria pessoal não encontrada.' }
+
+  const { data: category, error } = await supabase.from('categories')
+    .select('id').eq('id', id).eq('user_id', user.id).eq('is_active', true).maybeSingle()
+  if (error) return { error: 'Não foi possível verificar a categoria.' }
+  if (!category) return { error: 'Categoria pessoal não encontrada.' }
+
+  const { data: children, error: childrenError } = await supabase.from('categories')
+    .select('id').eq('parent_id', id).eq('is_active', true).limit(1)
+  if (childrenError) return { error: 'Não foi possível verificar as subcategorias.' }
+  if (children.length > 0) return { error: 'Mova ou exclua as subcategorias antes de excluir esta categoria.' }
+
+  // Keep the category ID and label available for historical records.
+  const { data: archived, error: archiveError } = await getAdminClient().from('categories')
+    .update({ is_active: false }).eq('id', id).eq('user_id', user.id).eq('is_active', true)
+    .select('id').maybeSingle()
+  if (archiveError) return { error: 'Não foi possível excluir a categoria. Tente novamente.' }
+  if (!archived) return { error: 'Categoria pessoal não encontrada.' }
+  return { success: true }
 }

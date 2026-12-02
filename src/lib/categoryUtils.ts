@@ -1,5 +1,6 @@
 ﻿export interface Category {
   id: string
+  is_active?: boolean | null
   parent_id?: string | null
   user_id?: string | null
   slug?: string | null
@@ -8,6 +9,10 @@
   title?: string | null
   color?: string | null
   icon?: string | null
+}
+
+export function isActiveCategory(category: Category) {
+  return category.is_active === true || category.is_active === undefined
 }
 
 function categoryLabel(category: Category) {
@@ -40,6 +45,7 @@ export function buildCategoryOptions(categories: Category[]) {
   return categories
     .filter(category => !category.parent_id || !ids.has(category.parent_id))
     .flatMap(category => [category, ...(childrenByParent.get(category.id) ?? [])])
+    .filter(isActiveCategory)
     .map(category => ({ id: category.id, label: labels[category.id] }))
 }
 

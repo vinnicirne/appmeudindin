@@ -29,8 +29,7 @@ export async function getDashboardData() {
       
     supabase
       .from('categories')
-      .select('*')
-      .eq('is_active', true),
+      .select('*'),
 
     adminClient
       .from('goals')
