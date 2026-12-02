@@ -49,6 +49,26 @@ export function buildCategoryOptions(categories: Category[]) {
     .map(category => ({ id: category.id, label: labels[category.id] }))
 }
 
+export type CategoryOption = { id: string, label: string }
+
+export function buildCategoryOptionGroups(categories: Category[], options: CategoryOption[]) {
+  const categoriesById = new Map(categories.map(category => [category.id, category]))
+  const groups = new Map<string, { id: string, label: string, option?: CategoryOption, children: CategoryOption[] }>()
+
+  for (const option of options) {
+    const category = categoriesById.get(option.id)
+    const parent = category?.parent_id ? categoriesById.get(category.parent_id) : undefined
+    const id = parent?.id ?? option.id
+    const group = groups.get(id) ?? { id, label: parent ? categoryLabel(parent) : option.label, children: [] }
+
+    if (parent && category) group.children.push({ id: option.id, label: categoryLabel(category) })
+    else group.option = option
+    groups.set(id, group)
+  }
+
+  return Array.from(groups.values())
+}
+
 export function buildCategoryColorsMap(dbCategories: Category[]): Record<string, string> {
   const map: Record<string, string> = {}
   for (const cat of dbCategories) {

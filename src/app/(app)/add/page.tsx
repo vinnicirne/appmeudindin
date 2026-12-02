@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { addTransactionAction } from '@/app/actions/transactionActions';
+import { TransactionCategoryPicker } from '@/components/transactions/TransactionCategoryPicker';
 import { useState, useEffect, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
@@ -320,21 +321,13 @@ function AddTransactionForm() {
                   Escolher categorias
                 </Link>
               </div>
-              <div className="relative w-full">
-                <select
-                  id="transaction-category"
-                  value={category}
-                  onChange={e => setCategory(e.target.value)}
-                  className="w-full px-4 py-3.5 bg-white dark:bg-card border border-blue-100 dark:border-border rounded-2xl shadow-sm appearance-none font-bold text-xs md:text-sm text-gray-800 dark:text-foreground outline-none focus:border-emerald-500 pr-10"
-                >
-                  {categoryOptions.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.label}</option>
-                  ))}
-                </select>
-                <span aria-hidden="true" className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-base">
-                  arrow_drop_down
-                </span>
-              </div>
+              <TransactionCategoryPicker
+                id="transaction-category"
+                categories={categories ?? []}
+                options={categoryOptions}
+                value={category}
+                onChange={setCategory}
+              />
             </>
           ) : (
             <>
