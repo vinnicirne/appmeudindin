@@ -49,8 +49,6 @@ export default function CategoriesPage() {
         <Link href="/add" className="text-sm font-bold text-primary hover:underline">Novo lançamento</Link>
       </header>
 
-      <TransactionCategoryPreferences options={preferenceOptions} parentOptions={parents} canManage={!requiresMigration} />
-
       {requiresMigration ? (
         <div id="criar-categoria" className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm text-foreground">
           <p role="alert">O cadastro de categorias pessoais depende de uma atualização do banco de dados.</p>
@@ -63,6 +61,8 @@ export default function CategoriesPage() {
           <PersonalCategoryForm parentOptions={parents} />
         </div>
       )}
+
+      <TransactionCategoryPreferences options={preferenceOptions} parentOptions={parents} canManage={!requiresMigration} />
     </main>
   )
 }
