@@ -3,6 +3,7 @@ import { createClient } from '@/utils/supabase/server'
 import { Sidebar } from "@/components/layout/Sidebar";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Header } from "@/components/layout/Header";
+import { OverdueExpensesAlert } from "@/components/layout/OverdueExpensesAlert";
 import { PushNotificationPrompt } from "@/components/ui/PushNotificationPrompt";
 import { FloatingActionButton } from "@/components/ui/FloatingActionButton";
 import { SwipeNavigation } from "@/components/layout/SwipeNavigation";
@@ -50,7 +51,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Header accountId={user.id} isAdmin={isAdmin} isAffiliate={isAffiliate} />
         </div>
         <SwipeNavigation>
-          <QueryProvider key={user.id}>{children}</QueryProvider>
+          <QueryProvider key={user.id}>
+            <OverdueExpensesAlert />
+            {children}
+          </QueryProvider>
         </SwipeNavigation>
       </div>
       <div className="app-shell-navigation contents">

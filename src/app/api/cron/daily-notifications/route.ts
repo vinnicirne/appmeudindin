@@ -3,8 +3,24 @@ import { NextResponse } from 'next/server';
 import { adminMessaging } from '@/utils/firebase/firebaseAdmin';
 import { isExpiredPushToken, pushMessage } from '@/utils/firebase/pushMessage';
 import { createAdminClient } from '@/utils/supabase/admin';
+import { getSaoPauloDateKey, overdueExpensesQuery } from '@/infrastructure/database/overdueExpensesQuery';
+import { OVERDUE_EXPENSES_PATH, overdueExpensesMessage } from '@/lib/overdueExpenses';
 
-const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' });
+async function getOverdueCounts(supabase: ReturnType<typeof createAdminClient>, today: string) {
+  const counts = new Map<string, number>();
+  let lastId: string | undefined;
+
+  while (true) {
+    let query = overdueExpensesQuery(supabase, today, 'id, user_id').order('id').limit(500);
+    if (lastId) query = query.gt('id', lastId);
+
+    const { data, error } = await query;
+    if (error) throw error;
+    for (const { user_id } of data) counts.set(user_id, (counts.get(user_id) ?? 0) + 1);
+    if (data.length < 500) return counts;
+    lastId = data[data.length - 1].id;
+  }
+}
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -30,9 +46,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ message: 'Nenhum usuário com push configurado.' });
     }
 
-    const today = calendar.format(new Date());
+    const today = getSaoPauloDateKey();
     const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
-    const [pending, created, goalRows] = await Promise.all([
+    const [overdueCounts, pending, created, goalRows] = await Promise.all([
+      getOverdueCounts(adminSupabase, today),
       // A data exibida dos lançamentos é a data de calendário gravada em UTC.
       adminSupabase.from('transactions').select('type, user_id')
         .gte('date', `${today}T00:00:00Z`).lt('date', `${tomorrow}T00:00:00Z`)
@@ -61,8 +78,19 @@ export async function GET(req: Request) {
       let body = '';
       let link = '/';
 
+      const overdueCount = overdueCounts.get(user.id) ?? 0;
+      if (overdueCount > 0) {
+        title = 'Contas vencidas';
+        body = overdueExpensesMessage(overdueCount);
+        if (userExpenses.length > 0) {
+          body += userExpenses.length === 1
+            ? ' Mais 1 conta vence hoje.'
+            : ` Mais ${userExpenses.length} contas vencem hoje.`;
+        }
+        link = OVERDUE_EXPENSES_PATH;
+      }
       // Regra 1: Contas a pagar vencendo hoje (Urgente)
-      if (userExpenses.length > 0) {
+      else if (userExpenses.length > 0) {
         title = 'Atenção ao seu Lançamento! 🚨';
         body = `Você tem ${userExpenses.length} conta(s) a pagar vencendo HOJE.`;
         link = '/transactions';

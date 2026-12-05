@@ -249,6 +249,7 @@ export async function togglePaidTransactionAction(id: string, isPaid: boolean) {
       type: existing.type,
       notes: existing.notes,
       isPaid,
+      isRecurring: existing.isRecurring,
       installments: existing.installments,
       createdAt: existing.createdAt,
       updatedAt: new Date(),
