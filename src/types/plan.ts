@@ -1,3 +1,5 @@
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
+
 export interface PlanItem {
   id: string
   name: string
@@ -16,7 +18,7 @@ export const DEFAULT_PLANS: PlanItem[] = [
     id: 'meu_dindin_anual',
     name: 'Plano Anual Oficial',
     description: 'Acesso completo ao Meu DinDin por 12 meses com economia máxima.',
-    price: 37.00,
+    price: MEU_DIN_DIN_OFFER.price,
     interval: 'year',
     features: [
       'Controle financeiro completo',

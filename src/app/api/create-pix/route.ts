@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { createClient } from '@/utils/supabase/server';
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer';
 import crypto from 'crypto';
 
 /**
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
     // Busca o plano ativo no Supabase
     let activePlan = null;
     if (planId) {
-      const { data } = await supabase.from('plans').select('*').eq('id', planId).single();
+      const { data } = await supabase.from('plans').select('*').eq('id', planId).eq('is_active', true).single();
       activePlan = data;
     }
     if (!activePlan) {
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
       activePlan = data;
     }
 
-    const planPrice = activePlan ? Number(activePlan.price) : 37.00;
+    const planPrice = activePlan ? Number(activePlan.price) : MEU_DIN_DIN_OFFER.price;
     const planName = activePlan?.name || 'Meu DinDin — Assinatura Anual';
 
     const client = new MercadoPagoConfig({

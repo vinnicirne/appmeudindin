@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PlanItem } from '@/types/plan'
 import { savePlanAction, togglePlanStatusAction, deletePlanAction } from '@/app/actions/adminPlanActions'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 interface Props {
   initialPlans: PlanItem[]
@@ -22,7 +23,7 @@ export function AdminPlansClient({ initialPlans }: Props) {
   const [formId, setFormId] = useState('')
   const [formName, setFormName] = useState('')
   const [formDescription, setFormDescription] = useState('')
-  const [formPrice, setFormPrice] = useState('37.00')
+  const [formPrice, setFormPrice] = useState(MEU_DIN_DIN_OFFER.price.toFixed(2))
   const [formInterval, setFormInterval] = useState<'month' | 'year'>('year')
   const [formBadge, setFormBadge] = useState('')
   const [formFeatures, setFormFeatures] = useState('')
@@ -47,7 +48,7 @@ export function AdminPlansClient({ initialPlans }: Props) {
     setFormId('meu_dindin_' + Date.now().toString().slice(-4))
     setFormName('')
     setFormDescription('')
-    setFormPrice('49.00')
+    setFormPrice(MEU_DIN_DIN_OFFER.price.toFixed(2))
     setFormInterval('year')
     setFormBadge('')
     setFormFeatures('Controle financeiro\nGráficos ilimitados\nSuporte')

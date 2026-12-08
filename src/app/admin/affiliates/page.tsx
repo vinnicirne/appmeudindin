@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import AffiliatesClient from './AffiliatesClient'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -54,7 +55,7 @@ export default async function AffiliatesPage() {
   
   const avgPlanPrice = (plansData && plansData.length > 0)
     ? plansData.reduce((acc, p) => acc + Number(p.price), 0) / plansData.length
-    : 37.0;
+    : MEU_DIN_DIN_OFFER.price;
 
   // 3. Unifica a lista de afiliados sem duplicar e sem perder ninguém
   const allAffiliatesMap = new Map<string, any>()
