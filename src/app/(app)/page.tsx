@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { LandingPage } from '@/components/landing/LandingPage'
+import { MetaPixel } from '@/components/marketing/MetaPixel'
 import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 export const metadata: Metadata = {
@@ -26,5 +27,10 @@ export default async function RootPage() {
   } catch (error) {
     if (error && typeof error === 'object' && 'digest' in error && String(error.digest).startsWith('NEXT_REDIRECT')) throw error
   }
-  return <LandingPage />
+  return (
+    <>
+      <MetaPixel page="landing" />
+      <LandingPage />
+    </>
+  )
 }
