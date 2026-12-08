@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { DemoClient } from '@/components/demo/DemoClient'
+import { MetaPixel } from '@/components/marketing/MetaPixel'
 
 export const metadata: Metadata = {
   title: 'Demo do Meu Din Din | Dados fictícios, sem cadastro',
@@ -15,5 +16,10 @@ export const metadata: Metadata = {
 }
 
 export default function DemoPage() {
-  return <DemoClient />
+  return (
+    <>
+      <MetaPixel page="demo" />
+      <DemoClient />
+    </>
+  )
 }

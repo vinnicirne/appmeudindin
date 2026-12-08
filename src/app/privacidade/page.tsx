@@ -28,10 +28,23 @@ export default function PrivacyPage() {
         </p>
       </InfoSection>
 
+      <InfoSection title="Cookies e medição de campanhas">
+        <p>
+          Nas páginas públicas de apresentação do Meu Din Din (a página inicial e a demonstração), usamos o Meta
+          Pixel, da Meta Platforms, para medir visitas e interesse pelo plano e avaliar campanhas de divulgação.
+          Essa ferramenta pode usar cookies e identificadores do navegador e recebe eventos como a visualização
+          dessas páginas e o nome e o preço público do plano. Não instalamos o Meta Pixel nas telas de login,
+          cadastro ou na área da sua conta, e não enviamos a ele seus dados de cadastro nem os valores e
+          lançamentos que você registra. Você pode bloquear ou apagar cookies nas configurações do seu navegador;
+          isso pode limitar a medição, mas não impede o uso do Meu Din Din.
+        </p>
+      </InfoSection>
+
       <InfoSection title="Fornecedores">
         <p>
           Para operar o serviço, dados podem ser tratados por fornecedores de infraestrutura, autenticação, hospedagem,
-          notificações e pagamento, incluindo Supabase, Vercel, Firebase e Mercado Pago, conforme a função de cada um.
+          notificações e pagamento, incluindo Supabase, Vercel, Firebase, Mercado Pago e Kiwify, conforme a função
+          de cada um. Nas páginas públicas descritas acima, a Meta Platforms trata os dados de medição de campanhas.
           Não vendemos seus dados pessoais.
         </p>
       </InfoSection>
