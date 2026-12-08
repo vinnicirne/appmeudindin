@@ -1,4 +1,4 @@
-export const OVERDUE_EXPENSES_PATH = '/transactions/overdue'
+export const OVERDUE_EXPENSES_PATH = '/pendencias'
 
 export function overdueExpensesMessage(count: number) {
   return count === 1

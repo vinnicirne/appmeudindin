@@ -9,7 +9,7 @@ export function OverdueExpensesAlert() {
   const pathname = usePathname()
   const { data } = useOverdueExpenses()
   const count = data?.length ?? 0
-  const showAlert = count > 0 && pathname !== OVERDUE_EXPENSES_PATH
+  const showAlert = count > 0 && pathname !== OVERDUE_EXPENSES_PATH && pathname !== '/transactions/overdue'
 
   return (
     <div role="status">

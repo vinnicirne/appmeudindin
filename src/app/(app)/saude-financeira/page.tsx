@@ -75,9 +75,14 @@ export default async function FinancialHealthPage() {
             Diagnóstico de {formatDateBR(diagnosis.period.start)} a {formatDateBR(diagnosis.period.end)}, com base nos seus registros.
           </p>
         </div>
-        <Link href="/reports" className="inline-flex h-10 items-center rounded-lg border border-border px-3 text-sm font-medium">
-          Relatório detalhado
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/pendencias" className="inline-flex h-10 items-center rounded-lg bg-emerald-600 px-3 text-sm font-semibold text-white">
+            Ver pendências
+          </Link>
+          <Link href="/reports" className="inline-flex h-10 items-center rounded-lg border border-border px-3 text-sm font-medium">
+            Relatório detalhado
+          </Link>
+        </div>
       </header>
 
       {diagnosis.status === 'insufficient' ? (
@@ -181,7 +186,10 @@ export default async function FinancialHealthPage() {
         </div>
 
         <div className={cardClass}>
-          <h2 className="font-bold">Vencimentos e compromissos</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold">Vencimentos e compromissos</h2>
+            <Link href="/pendencias" className="shrink-0 text-sm font-medium text-emerald-700 underline dark:text-emerald-300">Abrir central</Link>
+          </div>
           {bills.length ? (
             <ul className="mt-4 grid gap-3">
               {bills.map(bill => (
