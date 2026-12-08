@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: userData } = await supabase
     .from('users')
-    .select('plan_status, trial_ends_at, role, is_affiliate')
+    .select('plan_status, trial_ends_at, role, is_affiliate, expires_at')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -44,7 +44,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const trialEndsAt = userData.trial_ends_at ? new Date(userData.trial_ends_at) : null;
     const now = new Date();
 
-    if (status === 'blocked' || status === 'expired') {
+    const accessExpired =
+      userData.expires_at != null && new Date(userData.expires_at) <= now
+    if (status === 'blocked' || status === 'expired' || (status === 'active' && accessExpired)) {
       redirect('/paywall')
     } else if (status === 'trial') {
       if (!trialEndsAt || trialEndsAt < now) {
@@ -59,7 +61,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const trialValid = userData.plan_status === 'trial'
       && Boolean(userData.trial_ends_at)
       && new Date(userData.trial_ends_at) >= new Date()
-    const hasActivePlan = userData.plan_status === 'active' || trialValid
+    const hasActivePlan =
+      (userData.plan_status === 'active' &&
+        !(userData.expires_at != null && new Date(userData.expires_at) <= new Date())) ||
+      trialValid
     const cookieUserId = (await cookies()).get(ONBOARDING_COOKIE)?.value ?? null
 
     if (hasActivePlan && cookieUserId !== user.id) {
