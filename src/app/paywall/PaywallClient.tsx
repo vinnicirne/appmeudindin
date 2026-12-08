@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 interface Plan {
   id: string
@@ -35,12 +36,12 @@ export default function PaywallClient({
     plans && plans.length > 0 ? plans[0] : {
       id: 'default',
       name: 'Plano Anual Oficial',
-      price: 37.00,
+      price: MEU_DIN_DIN_OFFER.price,
       interval: 'year'
     }
   )
 
-  const planPrice = Number(selectedPlan?.price || 37.00)
+  const planPrice = Number(selectedPlan?.price || MEU_DIN_DIN_OFFER.price)
   const planInterval = selectedPlan?.interval || 'year'
 
   const [cpf, setCpf] = useState('')

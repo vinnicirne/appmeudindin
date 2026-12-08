@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { SubscriptionItem } from '@/types/subscription'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 async function checkAdmin() {
   const supabase = await createClient()
@@ -45,7 +46,7 @@ export async function getSubscriptionsAction(): Promise<SubscriptionItem[]> {
       .limit(1)
       .single()
 
-    const currentPrice = plansData ? Number(plansData.price) : 37.00
+    const currentPrice = plansData ? Number(plansData.price) : MEU_DIN_DIN_OFFER.price
     const currentPlanName = plansData?.name || 'Plano Anual Oficial'
 
     // 2. Busca todos os usuários via Service Role (ignora RLS)

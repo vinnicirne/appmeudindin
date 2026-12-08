@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import PaywallClient from './PaywallClient'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 export default async function PaywallPage() {
   const supabase = await createClient()
@@ -32,7 +33,7 @@ export default async function PaywallPage() {
     {
       id: 'default',
       name: 'Plano Anual Oficial',
-      price: 37.00,
+      price: MEU_DIN_DIN_OFFER.price,
       interval: 'year',
       description: 'Acesso ilimitado a todas as ferramentas por 1 ano.',
       badge: 'MAIS POPULAR'
