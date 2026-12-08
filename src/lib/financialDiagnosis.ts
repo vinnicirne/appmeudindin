@@ -351,7 +351,7 @@ export function buildFinancialDiagnosis(input: FinancialDiagnosisInput): Financi
   if (overdueTransactions.length) addAction({
     title: 'Regularize as contas vencidas',
     description: `São ${overdueTransactions.length} pendência(s) vencida(s). Confira se já foram pagas e dê baixa, ou priorize o pagamento.`,
-    href: '/transactions',
+    href: '/pendencias',
   })
   if (exceeded.length) addAction({
     title: `Segure ${exceeded[0].label} até virar o mês`,
@@ -373,7 +373,7 @@ export function buildFinancialDiagnosis(input: FinancialDiagnosisInput): Financi
   if (upcomingTransactions.length && surplusCents >= 0 && upcomingTotalCents > Math.max(0, settledBalanceCents + pendingIncomeCents)) addAction({
     title: 'Confira os próximos vencimentos',
     description: 'As contas dos próximos 30 dias merecem conferência antes de novos gastos.',
-    href: '/transactions',
+    href: '/pendencias',
   })
   if (status === 'ready' && vaultTotalCents <= 0 && surplusCents > 0) addAction({
     title: 'Guarde parte da sobra',
