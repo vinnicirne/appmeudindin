@@ -34,6 +34,59 @@ export function hasPushRegistration(accountId: string) {
   }
 }
 
+export type PushNotificationState = {
+  status: 'unavailable' | 'denied' | 'default' | 'granted-unregistered' | 'granted-registered'
+  label: string
+  description: string
+  actionLabel: string
+}
+
+export function getPushNotificationState(accountId: string): PushNotificationState {
+  const unavailable = pushUnavailableReason()
+  if (unavailable) {
+    return {
+      status: 'unavailable',
+      label: 'Indisponível neste dispositivo',
+      description: unavailable,
+      actionLabel: 'Ver instruções',
+    }
+  }
+
+  if (Notification.permission === 'denied') {
+    return {
+      status: 'denied',
+      label: 'Bloqueadas no dispositivo',
+      description: 'Libere as notificações do Meu DinDin nas configurações do navegador ou do aparelho e volte aqui.',
+      actionLabel: 'Ver instruções',
+    }
+  }
+
+  if (Notification.permission === 'default') {
+    return {
+      status: 'default',
+      label: 'Ainda não ativadas',
+      description: 'Ative para receber alertas neste dispositivo.',
+      actionLabel: 'Ativar',
+    }
+  }
+
+  if (hasPushRegistration(accountId)) {
+    return {
+      status: 'granted-registered',
+      label: 'Ativadas neste dispositivo',
+      description: 'Este dispositivo está registrado para receber alertas.',
+      actionLabel: 'Atualizar registro',
+    }
+  }
+
+  return {
+    status: 'granted-unregistered',
+    label: 'Permissão concedida',
+    description: 'Toque para concluir o registro deste dispositivo.',
+    actionLabel: 'Concluir ativação',
+  }
+}
+
 async function loadMessaging() {
   const [app, messaging] = await Promise.all([import('firebase/app'), import('firebase/messaging')])
   if (!await messaging.isSupported()) throw new Error('Este navegador não oferece suporte a notificações push.')

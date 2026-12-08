@@ -3,10 +3,15 @@
 import { motion } from 'framer-motion';
 import { logoutAction } from '@/app/actions/authActions';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { enablePushWithFeedback } from '@/utils/firebase/firebase';
+import {
+  enablePushWithFeedback,
+  getPushNotificationState,
+  type PushNotificationState,
+} from '@/utils/firebase/firebase';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { toast } from 'react-hot-toast';
 
 interface Props {
@@ -31,6 +36,37 @@ export default function ProfileClient({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [showDataModal, setShowDataModal] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [notificationState, setNotificationState] = useState<PushNotificationState | null>(null);
+  const [showNotificationInstructions, setShowNotificationInstructions] = useState(false);
+  const [notificationLoading, setNotificationLoading] = useState(false);
+
+  useEffect(() => {
+    const refreshNotificationState = () => setNotificationState(getPushNotificationState(userId));
+    refreshNotificationState();
+    window.addEventListener('focus', refreshNotificationState);
+    window.addEventListener('meudindin-push-registered', refreshNotificationState);
+    return () => {
+      window.removeEventListener('focus', refreshNotificationState);
+      window.removeEventListener('meudindin-push-registered', refreshNotificationState);
+    };
+  }, [userId]);
+
+  async function handleNotifications() {
+    const currentState = getPushNotificationState(userId);
+    setNotificationState(currentState);
+
+    if (currentState.status === 'unavailable' || currentState.status === 'denied') {
+      setShowNotificationInstructions((visible) => !visible);
+      return;
+    }
+
+    setNotificationLoading(true);
+    const enabled = await enablePushWithFeedback(userId);
+    setNotificationLoading(false);
+    setNotificationState(getPushNotificationState(userId));
+    setShowNotificationInstructions(!enabled);
+  }
   
 
   const initials = (displayName.trim().slice(0, 2) || email.slice(0, 2) || '?').toUpperCase();
@@ -127,21 +163,31 @@ export default function ProfileClient({
           </div>
 
 
-          <button 
-            onClick={() => enablePushWithFeedback(userId)}
-            className="w-full flex items-center justify-between p-4 border-b border-border/50 hover:bg-muted/50 transition-colors text-left"
+          <button
+            type="button"
+            onClick={handleNotifications}
+            disabled={notificationLoading}
+            aria-expanded={showNotificationInstructions}
+            className="w-full flex items-center justify-between p-4 border-b border-border/50 hover:bg-muted/50 transition-colors text-left disabled:opacity-60"
           >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground">
-                <span className="material-symbols-outlined text-sm">notifications_active</span>
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">notifications_active</span>
               </div>
               <div>
                 <p className="text-sm font-bold text-foreground">Notificações</p>
-                <p className="text-[10px] text-muted-foreground">Alertas no dispositivo</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {notificationLoading ? 'Configurando…' : notificationState?.label ?? 'Verificando estado…'}
+                </p>
               </div>
             </div>
-            <span className="material-symbols-outlined text-muted-foreground text-sm">chevron_right</span>
+            <span className="text-xs font-bold text-primary">{notificationState?.actionLabel ?? ''}</span>
           </button>
+          {showNotificationInstructions && notificationState && (
+            <div role="status" className="border-b border-border/50 bg-muted/40 px-4 py-3 text-xs leading-5 text-muted-foreground">
+              {notificationState.description}
+            </div>
+          )}
 
           <button 
             onClick={() => setShowDataModal(true)}
@@ -196,7 +242,7 @@ export default function ProfileClient({
           )}
 
           <button 
-            onClick={handleLogout}
+            onClick={() => setShowLogoutConfirm(true)}
             disabled={loading}
             className="w-full flex items-center justify-between p-4 hover:bg-red-500/5 transition-colors text-left"
           >
@@ -239,10 +285,6 @@ export default function ProfileClient({
             
             <div className="space-y-4 mb-6">
               <div className="bg-muted p-4 rounded-xl">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-1">ID da Conta</p>
-                <p className="text-xs font-mono text-foreground break-all">{userId}</p>
-              </div>
-              <div className="bg-muted p-4 rounded-xl">
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-1">Criado em</p>
                 <p className="text-sm font-medium text-foreground">{createdAt ? new Date(createdAt).toLocaleString('pt-BR') : 'Desconhecido'}</p>
               </div>
@@ -261,6 +303,16 @@ export default function ProfileClient({
           </motion.div>
         </div>
       )}
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        title="Sair da conta?"
+        description="Você precisará entrar novamente para acessar o Meu DinDin neste dispositivo."
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={() => {
+          setShowLogoutConfirm(false);
+          void handleLogout();
+        }}
+      />
     </main>
   );
 }

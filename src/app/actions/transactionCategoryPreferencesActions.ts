@@ -1,11 +1,12 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import {
+  resolveTransactionCategoryPreferences,
+  selectedCategoriesVersion,
+} from '@/lib/transactionCategoryPreferences'
 
 const preferencesTable = 'transaction_category_preferences'
-
-// Category IDs have no colon. The prefix distinguishes a saved selection from a legacy exclusion list.
-const selectedCategoriesVersion = 'selected-category-ids:v1'
 
 function isMissingPreferencesTable(code: string) {
   return code === '42P01' || code === 'PGRST205'
@@ -23,18 +24,21 @@ export async function getTransactionCategoryPreferences(): Promise<string[] | nu
 
   if (error && isMissingPreferencesTable(error.code)) return null
   if (error) throw new Error('Não foi possível carregar as preferências.')
-  if (!data) return []
 
-  const [version, ...ids] = data.hidden_category_ids as string[]
-  if (version === selectedCategoriesVersion) return ids
+  const savedIds = data ? data.hidden_category_ids as string[] : null
+  if (savedIds?.[0] === selectedCategoriesVersion) {
+    return resolveTransactionCategoryPreferences(savedIds, [])
+  }
 
   const { data: categories, error: categoriesError } = await supabase.from('categories')
     .select('id')
     .eq('is_active', true)
 
   if (categoriesError) throw new Error('Não foi possível carregar as preferências.')
-  const hidden = new Set<string>(data.hidden_category_ids)
-  return categories.filter(category => !hidden.has(category.id)).map(category => category.id)
+  return resolveTransactionCategoryPreferences(
+    savedIds,
+    categories.map(category => category.id),
+  )
 }
 
 export async function saveTransactionCategoryPreferences(selectedIds: string[]) {

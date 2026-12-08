@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { logoutAction } from '../actions/authActions'
 import { toast } from 'react-hot-toast'
+import { ConfirmModal } from '@/components/ui/ConfirmModal'
 
 interface Props {
   displayName?: string
@@ -26,6 +27,7 @@ export default function AdminSidebar({ displayName = 'Admin', email = 'admin' }:
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const { theme, setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
@@ -116,7 +118,7 @@ export default function AdminSidebar({ displayName = 'Admin', email = 'admin' }:
               </button>
 
               <button 
-                onClick={handleLogout}
+                onClick={() => setShowLogoutConfirm(true)}
                 disabled={loading}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 font-medium hover:bg-red-500/10 transition-colors w-full text-left"
               >
@@ -161,7 +163,7 @@ export default function AdminSidebar({ displayName = 'Admin', email = 'admin' }:
           </button>
 
           <button 
-            onClick={handleLogout}
+            onClick={() => setShowLogoutConfirm(true)}
             disabled={loading}
             className="flex items-center gap-3 px-4 py-3 rounded-2xl text-red-500 font-medium hover:bg-red-500/10 transition-colors w-full text-left"
           >
@@ -180,6 +182,16 @@ export default function AdminSidebar({ displayName = 'Admin', email = 'admin' }:
           </div>
         </div>
       </aside>
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        title="Sair da conta?"
+        description="Você precisará entrar novamente para acessar o painel administrativo."
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={() => {
+          setShowLogoutConfirm(false)
+          void handleLogout()
+        }}
+      />
     </>
   )
 }

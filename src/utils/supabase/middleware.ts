@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isPublicRoute } from '@/lib/publicRoutes'
 
 export async function updateSession(request: NextRequest) {
   // A rotina autentica a chamada com CRON_SECRET, sem sessão de usuário.
@@ -45,17 +46,7 @@ export async function updateSession(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser()
 
-    const publicRoutes = [
-      '/login',
-      '/cadastro',
-      '/aguardando',
-      '/forgot-password',
-      '/update-password',
-      '/auth/callback',
-      '/api/register',
-      '/api/webhooks',
-    ]
-    const isPublicRoute = publicRoutes.some(route => request.nextUrl.pathname.startsWith(route))
+    const publicRoute = isPublicRoute(request.nextUrl.pathname)
 
     // Se o Supabase redirecionar pro site principal com um código de autenticação
     if (request.nextUrl.searchParams.has('code') && !request.nextUrl.pathname.startsWith('/auth/callback')) {
@@ -67,7 +58,7 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url)
     }
 
-    if (!user && !isPublicRoute) {
+    if (!user && !publicRoute) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
       return NextResponse.redirect(url)
