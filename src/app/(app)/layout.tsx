@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { Sidebar } from "@/components/layout/Sidebar";
+import Sidebar from "@/components/layout/SidebarClient";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Header } from "@/components/layout/Header";
 import { OverdueExpensesAlert } from "@/components/layout/OverdueExpensesAlert";
@@ -45,7 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="app-shell flex flex-col sm:flex-row min-h-screen w-full bg-background">
       <PushNotificationPrompt accountId={user.id} />
-      <Sidebar />
+      <Sidebar isAdmin={isAdmin} isAffiliate={isAffiliate} />
       <div className="app-shell-content flex-1 flex flex-col min-h-0 overflow-y-auto pb-20 sm:pb-0">
         <div className="app-shell-navigation contents">
           <Header accountId={user.id} isAdmin={isAdmin} isAffiliate={isAffiliate} />

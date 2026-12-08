@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { enablePushWithFeedback } from '@/utils/firebase/firebase';
 import { ThemeToggleIcon } from '@/components/ThemeToggleIcon';
 import { motion, AnimatePresence } from 'framer-motion';
+import { LogoutButton } from './LogoutButton';
 
 interface HeaderProps {
   accountId: string;
@@ -84,11 +85,11 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
-              className="absolute left-0 top-0 bottom-0 w-4/5 max-w-xs bg-card border-r border-border p-6 shadow-2xl flex flex-col justify-between overflow-y-auto"
+              className="absolute left-0 top-0 bottom-0 w-4/5 max-w-xs bg-card border-r border-border p-6 shadow-2xl flex flex-col overflow-y-auto"
             >
-              <div>
+              <div className="flex min-h-28 flex-1 flex-col">
                 {/* Topo da Gaveta */}
-                <div className="flex items-center justify-between pb-6 mb-6 border-b border-border">
+                <div className="flex shrink-0 items-center justify-between pb-4 mb-4 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold text-lg">
                       $
@@ -104,7 +105,7 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
                 </div>
 
                 {/* Links do Menu */}
-                <nav className="flex flex-col gap-2">
+                <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-2 overflow-y-auto">
                   <DrawerItem 
                     href="/" 
                     icon="home"
@@ -179,27 +180,28 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
                     active={pathname === '/reports'} 
                     onClick={() => setIsMenuOpen(false)} 
                   />
-                  
-                  {isAdmin && (
-                    <DrawerItem 
-                      href="/admin" 
-                      icon="admin_panel_settings" 
-                      label="Painel Admin" 
-                      active={pathname.startsWith('/admin')} 
-                      onClick={() => setIsMenuOpen(false)} 
-                    />
-                  )}
-                  
-                  <DrawerItem 
-                    href="/profile" 
-                    icon="person" 
-                    label="Meu Perfil" 
-                    active={pathname === '/profile'} 
-                    onClick={() => setIsMenuOpen(false)} 
-                  />
                 </nav>
               </div>
 
+              <nav aria-label="Conta" className="mt-2 flex shrink-0 flex-col gap-1 border-t border-border pt-2">
+                <DrawerItem
+                  href="/profile"
+                  icon="person"
+                  label="Meu Perfil"
+                  active={pathname === '/profile'}
+                  onClick={() => setIsMenuOpen(false)}
+                />
+                {isAdmin && (
+                  <DrawerItem
+                    href="/admin"
+                    icon="admin_panel_settings"
+                    label="Painel Admin"
+                    active={pathname.startsWith('/admin')}
+                    onClick={() => setIsMenuOpen(false)}
+                  />
+                )}
+                <LogoutButton />
+              </nav>
             </motion.div>
           </div>
         )}
