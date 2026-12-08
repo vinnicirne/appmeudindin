@@ -40,7 +40,7 @@ function AguardandoPage() {
         const data = await res.json()
         if (data.status === 'approved' || data.success) {
           setWaitState('active')
-          setTimeout(() => router.replace('/'), 2000)
+          setTimeout(() => router.replace('/app'), 2000)
         }
       } catch (err) {
         console.warn('[Aguardando] Falha na verificação direta de pagamento:', err)
@@ -80,7 +80,7 @@ function AguardandoPage() {
         setWaitState('active')
         // Pequeno delay para mostrar o sucesso antes de redirecionar
         setTimeout(() => {
-          router.replace('/')
+          router.replace('/app')
         }, 2000)
       }
     } catch {
@@ -118,7 +118,7 @@ function AguardandoPage() {
           (payload) => {
             if (payload.new?.plan_status === 'active') {
               setWaitState('active')
-              setTimeout(() => router.replace('/'), 2000)
+              setTimeout(() => router.replace('/app'), 2000)
             }
           }
         )

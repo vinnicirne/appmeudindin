@@ -31,7 +31,7 @@ function LoginForm() {
       toast.error(res.error);
     } else {
       toast.success("Login realizado com sucesso!");
-      router.push('/');
+      router.push('/app');
     }
   }
 

@@ -18,7 +18,7 @@ export default async function PaywallPage() {
     .single()
 
   if (userData?.plan_status === 'active') {
-    redirect('/')
+    redirect('/app')
   }
 
   // Busca todos os planos ativos configurados no /admin

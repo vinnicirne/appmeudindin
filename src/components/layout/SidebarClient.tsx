@@ -22,7 +22,7 @@ export default function SidebarClient({ isAdmin, isAffiliate }: Props) {
       </div>
 
       <nav aria-label="Menu principal" className="flex min-h-12 flex-1 flex-col gap-2 overflow-y-auto">
-        <NavItem href="/" icon="home" label="Início" active={pathname === '/'} />
+        <NavItem href="/app" icon="home" label="Início" active={pathname === '/app'} />
         <NavItem href="/saude-financeira" icon="space_dashboard" label="Saúde Financeira" active={pathname === '/saude-financeira'} />
         <NavItem href="/reports" icon="summarize" label="Relatórios" active={pathname === '/reports'} />
         <NavItem href="/graphics" icon="pie_chart" label="Gráficos" active={pathname === '/graphics'} />

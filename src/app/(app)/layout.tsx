@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import Sidebar from "@/components/layout/SidebarClient";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -10,10 +11,21 @@ import { SwipeNavigation } from "@/components/layout/SwipeNavigation";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  
-  if (!user) {
+  const pathname = (await headers()).get('x-pathname')
+  let supabase
+  let user = null
+  try {
+    supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    user = data.user
+  } catch {
+    if (pathname === '/') return <>{children}</>
+    redirect('/login')
+  }
+  if (!user && pathname === '/') {
+    return <>{children}</>
+  }
+  if (!user || !supabase) {
     redirect('/login')
   }
 

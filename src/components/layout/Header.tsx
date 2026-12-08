@@ -36,7 +36,7 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
             <span className="material-symbols-outlined text-[26px]">menu</span>
           </button>
 
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/app" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold text-lg shadow-sm">
               $
             </div>
@@ -107,10 +107,10 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
                 {/* Links do Menu */}
                 <nav aria-label="Menu principal" className="flex flex-1 flex-col gap-2 overflow-y-auto">
                   <DrawerItem 
-                    href="/" 
+                    href="/app" 
                     icon="home"
                     label="Início"
-                    active={pathname === '/'} 
+                    active={pathname === '/app'} 
                     onClick={() => setIsMenuOpen(false)} 
                   />
                   <DrawerItem
