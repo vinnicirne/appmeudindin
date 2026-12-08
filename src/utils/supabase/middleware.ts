@@ -8,8 +8,10 @@ export async function updateSession(request: NextRequest) {
   if (request.nextUrl.pathname === '/api/push/save-token') return NextResponse.next()
 
   try {
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-pathname', request.nextUrl.pathname)
     let supabaseResponse = NextResponse.next({
-      request,
+      request: { headers: requestHeaders },
     })
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,7 +34,7 @@ export async function updateSession(request: NextRequest) {
           setAll(cookiesToSet) {
             cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
             supabaseResponse = NextResponse.next({
-              request,
+              request: { headers: requestHeaders },
             })
             cookiesToSet.forEach(({ name, value, options }) =>
               supabaseResponse.cookies.set(name, value, options)
@@ -73,7 +75,7 @@ export async function updateSession(request: NextRequest) {
 
       if (userData?.role !== 'admin') {
         const url = request.nextUrl.clone()
-        url.pathname = '/'
+        url.pathname = '/app'
         return NextResponse.redirect(url)
       }
     }

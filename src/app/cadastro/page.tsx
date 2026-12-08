@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
 
@@ -128,6 +129,12 @@ function CadastroForm() {
               <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-muted-foreground text-xs font-bold">3</div>
               <span className="text-xs font-medium text-muted-foreground">Acesso</span>
             </div>
+          </div>
+
+          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-center ring-1 ring-emerald-100">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-800">Plano anual</p>
+            <p className="mt-1 text-2xl font-black text-emerald-950">{MEU_DIN_DIN_OFFER.fullLabel}</p>
+            <p className="mt-1 text-xs font-medium text-slate-600">Você confirma o pagamento na próxima etapa.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">

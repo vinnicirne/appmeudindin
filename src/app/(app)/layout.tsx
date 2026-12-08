@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import Sidebar from "@/components/layout/SidebarClient";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -13,6 +14,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   
+  const pathname = (await headers()).get('x-pathname')
+  if (!user && pathname === '/') {
+    return <>{children}</>
+  }
   if (!user) {
     redirect('/login')
   }

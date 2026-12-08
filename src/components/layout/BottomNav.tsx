@@ -12,7 +12,7 @@ export function BottomNav() {
       
       {/* Bottom Navigation for Mobile */}
       <nav style={{ pointerEvents: 'auto' }} className="sm:hidden fixed bottom-0 left-0 right-0 h-20 bg-card flex items-center justify-around px-2 pb-safe z-[9999] border-t border-border/50 tour-bottom-nav">
-        <NavItem href="/" icon="home" label="Início" active={pathname === '/'} />
+        <NavItem href="/app" icon="home" label="Início" active={pathname === '/app'} />
         <NavItem href="/saude-financeira" icon="space_dashboard" label="Saúde Financeira" active={pathname === '/saude-financeira'} />
         <NavItem href="/transactions" icon="receipt_long" label="Extrato" active={pathname === '/transactions'} />
         <NavItem href="/planning" icon="account_balance_wallet" label="Metas" active={pathname === '/planning'} />

@@ -8,10 +8,13 @@ describe('rotas públicas', () => {
     expect(isPublicRoute('/privacidade')).toBe(true)
     expect(isPublicRoute('/reembolso')).toBe(true)
     expect(isPublicRoute('/login')).toBe(true)
+    expect(isPublicRoute('/')).toBe(true)
+    expect(isPublicRoute('/demo')).toBe(true)
   })
 
   it('não libera área autenticada nem prefixos parecidos', () => {
-    expect(isPublicRoute('/')).toBe(false)
+    expect(isPublicRoute('/app')).toBe(false)
+    expect(isPublicRoute('/demo/extra')).toBe(false)
     expect(isPublicRoute('/profile')).toBe(false)
     expect(isPublicRoute('/help-malicioso')).toBe(false)
     expect(isPublicRoute('/termos/extra')).toBe(false)

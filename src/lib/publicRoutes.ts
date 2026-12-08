@@ -1,4 +1,6 @@
 const exactPublicRoutes = new Set([
+  '/',
+  '/demo',
   '/login',
   '/cadastro',
   '/aguardando',

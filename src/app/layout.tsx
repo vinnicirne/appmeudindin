@@ -15,7 +15,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "Meu DinDin | Controle Financeiro Descomplicado",
-  description: "Seu dinheiro, sob seu controle, sem complicação.",
+  description: "Veja para onde seu dinheiro está indo e organize receitas, despesas, pendências e vencimentos sem planilha complicada.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Meu DinDin | Controle Financeiro Descomplicado",
-    description: "Seu dinheiro, sob seu controle, sem complicação.",
+    description: "Veja para onde seu dinheiro está indo e organize receitas, despesas, pendências e vencimentos sem planilha complicada.",
     url: "https://meudindinapp.vercel.app",
     siteName: "Meu DinDin",
     images: [{ url: "https://meudindinapp.vercel.app/icons/icon-512x512.png", width: 512, height: 512 }],
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Meu DinDin | Controle Financeiro Descomplicado",
-    description: "Seu dinheiro, sob seu controle, sem complicação.",
+    description: "Veja para onde seu dinheiro está indo e organize receitas, despesas, pendências e vencimentos sem planilha complicada.",
     images: ["https://meudindinapp.vercel.app/icons/icon-512x512.png"],
   }
 };
