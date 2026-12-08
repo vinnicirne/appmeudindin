@@ -83,7 +83,9 @@ async function handleApproved(
     provisionedUser,
   })
 
-  if (user.role !== 'admin') {
+  const legacyIndefiniteAccess =
+    user.planStatus === 'active' && user.expiresAt === null && !provisionedUser
+  if (user.role !== 'admin' && !legacyIndefiniteAccess) {
     const currentUntil = futureDate(user.expiresAt, now)
     const nextUntil =
       currentUntil && currentUntil > accessUntil ? currentUntil : accessUntil
@@ -140,7 +142,8 @@ async function handleRevoked(
     return user.id
   }
 
-  if (user.planStatus === 'active') {
+  // Conta legada/manual ativa sem expiração não é derrubada por este pedido.
+  if (user.planStatus === 'active' && user.expiresAt !== null) {
     await deps.setUserAccess(user.id, { planStatus: 'expired', expiresAt: now })
   }
   return user.id
