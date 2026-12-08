@@ -89,7 +89,10 @@ export default async function FinancialHealthPage() {
             previsão de fechamento, maiores vazamentos e ações prioritárias.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/add" className="inline-flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white">
+            <Link href="/onboarding" className="inline-flex h-11 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white">
+              Montar base em 3 minutos
+            </Link>
+            <Link href="/add" className="inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-medium">
               Adicionar lançamento
             </Link>
             <Link href="/transactions" className="inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-medium">

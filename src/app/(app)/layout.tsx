@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { ONBOARDING_COOKIE, shouldRedirectToOnboarding } from '@/lib/onboarding'
 import { createClient } from '@/utils/supabase/server'
 import Sidebar from "@/components/layout/SidebarClient";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -51,6 +52,32 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }
     } else if (status !== 'active') {
       redirect('/paywall')
+    }
+  }
+
+  if (pathname === '/app' && !isAdmin && userData) {
+    const trialValid = userData.plan_status === 'trial'
+      && Boolean(userData.trial_ends_at)
+      && new Date(userData.trial_ends_at) >= new Date()
+    const hasActivePlan = userData.plan_status === 'active' || trialValid
+    const cookieUserId = (await cookies()).get(ONBOARDING_COOKIE)?.value ?? null
+
+    if (hasActivePlan && cookieUserId !== user.id) {
+      const { count, error } = await supabase
+        .from('transactions')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+      const hasTransactions = error ? null : (count ?? 0) > 0
+      if (shouldRedirectToOnboarding({
+        pathname,
+        isAdmin,
+        hasActivePlan,
+        hasTransactions,
+        cookieUserId,
+        userId: user.id,
+      })) {
+        redirect('/onboarding')
+      }
     }
   }
 
