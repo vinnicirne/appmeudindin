@@ -162,6 +162,14 @@ export function Header({ accountId, isAdmin, isAffiliate }: HeaderProps) {
                     active={pathname === '/budgets'} 
                     onClick={() => setIsMenuOpen(false)} 
                   />
+                  <DrawerItem
+                    href="/bonus"
+                    icon="redeem"
+                    label="Bônus"
+                    active={pathname === '/bonus'}
+                    onClick={() => setIsMenuOpen(false)}
+                  />
+
                   
                   {isAffiliate && (
                     <DrawerItem 

@@ -35,6 +35,7 @@ export default function SidebarClient({ isAdmin, isAffiliate }: Props) {
         
         <NavItem href="/planning" icon="savings" label="Metas" active={pathname === '/planning'} />
         <NavItem href="/budgets" icon="donut_large" label="Teto de Gastos" active={pathname === '/budgets'} />
+        <NavItem href="/bonus" icon="redeem" label="Bônus" active={pathname === '/bonus'} />
         
         {isAffiliate && (
           <NavItem href="/affiliate" icon="handshake" label="Área de Parceiro" active={pathname === '/affiliate'} />
