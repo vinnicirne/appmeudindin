@@ -11,7 +11,7 @@ Somente nas páginas públicas de marketing:
 | Página | Eventos |
 | --- | --- |
 | `/` (landing) | `PageView` e `ViewContent` (`content_name: Meu Din Din`, `value: 67`, `currency: BRL`) |
-| `/demo` | `PageView` |
+| `/demo` | `PageView` e `ViewContent` (`content_name: Meu Din Din`, `value: 67`, `currency: BRL`) |
 
 O pixel **não** é instalado em login, cadastro, paywall nem em qualquer
 área autenticada ou financeira. A configuração automática do Meta
@@ -49,7 +49,7 @@ O ID do pixel é público (aparece no código da página); não é segredo.
 
 1. Abrir `https://meudindinapp.vercel.app/` e `/demo` e conferir no
    Gerenciador de Eventos (ou na extensão Meta Pixel Helper) `PageView`
-   nas duas e `ViewContent` só na landing, com valor 67 e moeda BRL.
+   e `ViewContent` nas duas, com valor 67 e moeda BRL.
 2. Abrir `/login`, `/cadastro` e uma tela logada e conferir que nenhum
    evento do pixel é disparado nelas.
 3. Só então usar o dataset na campanha; eventos de compra dependem do

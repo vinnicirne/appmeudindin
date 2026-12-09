@@ -3,9 +3,9 @@ import { META_PIXEL_ID, metaPixelPageScript } from '@/lib/metaPixel'
 
 /**
  * Meta Pixel somente nas páginas públicas de marketing. Este componente só
- * é montado na landing (`/`, com ViewContent) e na demo (`/demo`, só
- * PageView) — nunca em login, cadastro, paywall ou área
- * autenticada/financeira.
+ * é montado na landing (`/`) e na demo (`/demo`), ambas com PageView e
+ * ViewContent da oferta pública — nunca em login, cadastro, paywall ou
+ * área autenticada/financeira.
  */
 export function MetaPixel({
   page,
@@ -17,7 +17,7 @@ export function MetaPixel({
   return (
     <Script id={`meta-pixel-${page}`} strategy="afterInteractive">
       {metaPixelPageScript(META_PIXEL_ID, {
-        viewContent: page === 'landing',
+        viewContent: true,
       })}
     </Script>
   )
