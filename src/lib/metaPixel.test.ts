@@ -91,7 +91,7 @@ describe('eventos do Meta Pixel', () => {
     expect(metaPixelBootstrapScript('invalido')).toBe('')
   })
 
-  it('script da landing dispara PageView e ViewContent; o da demo, só PageView', () => {
+  it('scripts da landing e da demo disparam PageView e ViewContent da oferta', () => {
     const landing = metaPixelPageScript(DEFAULT_META_PIXEL_ID, {
       viewContent: true,
     })
@@ -102,9 +102,15 @@ describe('eventos do Meta Pixel', () => {
     expect(landing).not.toContain('Purchase')
     expect(landing).not.toContain('InitiateCheckout')
 
-    const demo = metaPixelPageScript(DEFAULT_META_PIXEL_ID)
+    const demo = metaPixelPageScript(DEFAULT_META_PIXEL_ID, {
+      viewContent: true,
+    })
     expect(demo).toContain(`fbq('track','PageView')`)
-    expect(demo).not.toContain('ViewContent')
+    expect(demo).toContain(`fbq('track','ViewContent',`)
+    expect(demo).toContain('"value":67')
+    expect(demo).toContain('"currency":"BRL"')
+    expect(demo).not.toContain('Purchase')
+    expect(demo).not.toContain('InitiateCheckout')
     expect(metaPixelPageScript('invalido', { viewContent: true })).toBe('')
   })
 })
