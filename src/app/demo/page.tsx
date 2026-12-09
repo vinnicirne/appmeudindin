@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 import { DemoClient } from '@/components/demo/DemoClient'
 import { MetaPixel } from '@/components/marketing/MetaPixel'
+import { kiwifyCheckoutUrlFromEnv } from '@/lib/kiwifyWebhook'
+
+// A flag do checkout é lida no servidor a cada visita: desligada, o CTA
+// de compra some em vez de apontar para um checkout fechado.
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Demo do Meu Din Din | Dados fictícios, sem cadastro',
@@ -19,7 +24,7 @@ export default function DemoPage() {
   return (
     <>
       <MetaPixel page="demo" />
-      <DemoClient />
+      <DemoClient checkoutUrl={kiwifyCheckoutUrlFromEnv(process.env)} />
     </>
   )
 }
