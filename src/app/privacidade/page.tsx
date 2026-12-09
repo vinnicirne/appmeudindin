@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <PublicInfoPage
       title="Privacidade"
-      description="Resumo claro dos dados usados para operar sua conta no Meu DinDin. Última atualização: 8 de dezembro de 2026."
+      description="Resumo claro dos dados usados para operar sua conta no Meu DinDin. Última atualização: 9 de dezembro de 2026."
     >
       <InfoSection title="Dados que podemos tratar">
         <ul className="list-disc space-y-2 pl-5">
@@ -43,9 +43,11 @@ export default function PrivacyPage() {
       <InfoSection title="Fornecedores">
         <p>
           Para operar o serviço, dados podem ser tratados por fornecedores de infraestrutura, autenticação, hospedagem,
-          notificações e pagamento, incluindo Supabase, Vercel, Firebase, Mercado Pago e Kiwify, conforme a função
-          de cada um. Nas páginas públicas descritas acima, a Meta Platforms trata os dados de medição de campanhas.
-          Não vendemos seus dados pessoais.
+          notificações e pagamento, incluindo Supabase, Vercel e Firebase. Na compra pelo checkout da Kiwify, os dados
+          informados para pagamento e liberação do acesso podem ser tratados pela Kiwify. O Mercado Pago pode tratar
+          dados apenas de pagamentos iniciados em fluxos internos do Meu Din Din que exibam essa opção. Nas páginas
+          públicas descritas acima, a Meta Platforms trata os dados de medição de campanhas. Não vendemos seus dados
+          pessoais.
         </p>
       </InfoSection>
 

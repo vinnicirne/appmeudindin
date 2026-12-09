@@ -10,12 +10,12 @@ export default function RefundPage() {
   return (
     <PublicInfoPage
       title="Reembolso"
-      description="Veja como pedir análise de uma cobrança do Meu DinDin. Última atualização: 8 de dezembro de 2026."
+      description="Veja como pedir análise de uma cobrança do Meu DinDin. Última atualização: 9 de dezembro de 2026."
     >
       <InfoSection title="Como solicitar">
         <p>
           Chame o suporte pelo WhatsApp informando o e-mail usado no cadastro, a data da compra e o comprovante ou
-          identificador do pagamento no Mercado Pago. Não envie sua senha nem dados completos do cartão.
+          identificador do pagamento na plataforma em que a compra foi feita (Kiwify ou, nos fluxos internos que exibem essa opção, Mercado Pago). Não envie sua senha nem dados completos do cartão.
         </p>
         <a
           href={SUPPORT_WHATSAPP_URL}
@@ -29,9 +29,11 @@ export default function RefundPage() {
 
       <InfoSection title="Como a solicitação é analisada">
         <p>
-          A equipe confere a conta, o pagamento e as condições apresentadas no momento da compra, além dos direitos
-          previstos na legislação aplicável. Se o reembolso for aprovado, ele é processado pelo Mercado Pago e o prazo
-          para aparecer depende do meio de pagamento e da instituição financeira.
+          A compra conta com garantia de 7 dias, conforme as condições apresentadas no momento da compra. A equipe
+          confere a conta, o pagamento e essas condições, além dos direitos previstos na legislação aplicável. Se o
+          reembolso for aprovado, ele é processado pela plataforma em que a compra foi feita — Kiwify no checkout da
+          Kiwify ou Mercado Pago apenas nos fluxos internos que exibem essa opção — e o prazo para aparecer depende do
+          meio de pagamento e da instituição financeira.
         </p>
         <p>
           Cobrança duplicada, pagamento aprovado sem liberação do acesso ou erro comprovado de cobrança devem ser

@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <PublicInfoPage
       title="Termos de uso"
-      description="Estas regras explicam, de forma simples, como o Meu DinDin deve ser usado. Última atualização: 8 de dezembro de 2026."
+      description="Estas regras explicam, de forma simples, como o Meu DinDin deve ser usado. Última atualização: 9 de dezembro de 2026."
     >
       <InfoSection title="1. O serviço">
         <p>
@@ -34,10 +34,14 @@ export default function TermsPage() {
       <InfoSection title="3. Planos e pagamento">
         <p>
           Preço, período e condições do plano são os exibidos na tela de pagamento antes da confirmação da compra.
-          Os pagamentos são processados pelo Mercado Pago, conforme as regras e meios disponíveis nessa plataforma.
+          Na compra feita pelo checkout da Kiwify, o pagamento é processado pela Kiwify e o acesso contratado é de
+          12 meses. O Mercado Pago processa apenas pagamentos iniciados em fluxos internos do Meu Din Din que exibam
+          essa opção; ele não é o processador da compra feita no checkout da Kiwify.
         </p>
         <p>
-          Solicitações relacionadas a cobrança e reembolso seguem o processo descrito na página de{' '}
+          No checkout serão solicitados os dados necessários ao pagamento e à liberação do acesso. Após a aprovação,
+          o acesso é liberado pelo e-mail informado na compra, com link para definir a senha. A compra conta com
+          garantia de 7 dias, conforme as condições apresentadas na compra e o processo descrito na página de{' '}
           <Link href="/reembolso" className="font-bold text-primary hover:underline">reembolso</Link>.
         </p>
       </InfoSection>
