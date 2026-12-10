@@ -18,4 +18,14 @@ describe('withUtmParams', () => {
       'https://pay.kiwify.com.br/JQayiF4',
     )
   })
+
+  it('preserva UTMs também no caminho interno da demo', () => {
+    expect(
+      withUtmParams(
+        '/demo',
+        '?utm_source=meta&utm_medium=cpc&utm_content=simulador&email=alguem%40exemplo.com',
+      ),
+    ).toBe('/demo?utm_source=meta&utm_medium=cpc&utm_content=simulador')
+    expect(withUtmParams('/demo', '')).toBe('/demo')
+  })
 })

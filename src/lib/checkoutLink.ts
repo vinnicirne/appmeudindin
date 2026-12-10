@@ -7,15 +7,18 @@ const UTM_KEYS = [
 ] as const
 
 /**
- * Preserva apenas parâmetros UTM da página atual no link de checkout.
- * Qualquer outro parâmetro (inclusive dados pessoais) fica de fora.
+ * Preserva apenas parâmetros UTM da página atual no link de destino
+ * (checkout externo ou caminho interno como `/demo`, para a atribuição
+ * não se perder no caminho até a compra). Qualquer outro parâmetro
+ * (inclusive dados pessoais) fica de fora.
  */
-export function withUtmParams(checkoutUrl: string, search: string): string {
-  const url = new URL(checkoutUrl)
+export function withUtmParams(destination: string, search: string): string {
+  const isInternalPath = destination.startsWith('/')
+  const url = new URL(destination, 'https://meudindin.invalid')
   const params = new URLSearchParams(search)
   for (const key of UTM_KEYS) {
     const value = params.get(key)?.trim()
     if (value) url.searchParams.set(key, value)
   }
-  return url.toString()
+  return isInternalPath ? `${url.pathname}${url.search}` : url.toString()
 }

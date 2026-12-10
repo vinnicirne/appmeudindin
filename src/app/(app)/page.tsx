@@ -3,15 +3,21 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { LandingPage } from '@/components/landing/LandingPage'
 import { MetaPixel } from '@/components/marketing/MetaPixel'
+import { kiwifyCheckoutUrlFromEnv } from '@/lib/kiwifyWebhook'
 import { MEU_DIN_DIN_OFFER } from '@/lib/offer'
 
+// A flag do checkout é lida no servidor a cada visita, como na demo:
+// desligada, o CTA de compra não aponta para um checkout fechado.
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
-  title: 'Meu Din Din | Veja para onde seu dinheiro está indo',
-  description: `Organize receitas, despesas, pendências e vencimentos sem planilha complicada. Veja a demo sem cadastro. Plano anual por ${MEU_DIN_DIN_OFFER.fullLabel}.`,
+  title: 'Meu Din Din | Quanto você pode gastar hoje?',
+  description: `Use o simulador gratuito para estimar quanto pode gastar hoje e organize receitas, despesas, pendências e vencimentos sem planilha complicada. Acesso por ${MEU_DIN_DIN_OFFER.fullLabel}, com garantia de 7 dias.`,
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Meu Din Din | Controle financeiro descomplicado',
-    description: 'Veja para onde seu dinheiro está indo e acompanhe pendências e vencimentos em um só lugar.',
+    title: 'Meu Din Din | Pare de chegar no fim do mês sem saber para onde o salário foi',
+    description:
+      'Simule quanto pode gastar hoje, veja a renda comprometida e acompanhe vencimentos, caixinhas e metas em um só lugar.',
     url: 'https://meudindinapp.vercel.app',
     siteName: 'Meu Din Din',
     locale: 'pt_BR',
@@ -30,7 +36,7 @@ export default async function RootPage() {
   return (
     <>
       <MetaPixel page="landing" />
-      <LandingPage />
+      <LandingPage checkoutUrl={kiwifyCheckoutUrlFromEnv(process.env)} />
     </>
   )
 }
