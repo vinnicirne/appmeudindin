@@ -110,14 +110,14 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             <span className="text-emerald-700">mais folga.</span>
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
-            Contas, gastos e metas num só lugar — e dinheiro no bolso.
+            Contas, gastos e metas num só lugar — e o melhor: dinheiro no bolso.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
               href="#simulador"
               className="inline-flex items-center justify-center rounded-2xl bg-emerald-700 px-7 py-4 text-center font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
             >
-              Simular agora →
+              Começar agora →
             </a>
             <a
               href="#como-funciona"
