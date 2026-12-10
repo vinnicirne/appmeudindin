@@ -103,28 +103,28 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
         <div className="max-w-4xl">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-extrabold text-emerald-900 shadow-sm">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
-            Seu mês em ordem, sem planilha
+            Sem planilha. Sem complicação.
           </p>
           <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Hoje, quanto sobra para você{' '}
-            <span className="text-emerald-700">gastar?</span>
+            Quanto você pode{' '}
+            <span className="text-emerald-700">gastar hoje?</span>
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
-            Com o Meu Din Din, você enxerga o que é indispensável, o que dá para ajustar e como
-            suas metas estão andando — para decidir o dia sem ficar refazendo contas.
+            Veja suas contas, seus gastos e suas metas em um só lugar. Assim, você decide sem
+            fazer conta toda hora.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
               href="#simulador"
               className="inline-flex items-center justify-center rounded-2xl bg-emerald-700 px-7 py-4 text-center font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
             >
-              Simular meu limite de hoje →
+              Simular agora →
             </a>
             <a
               href="#como-funciona"
               className="inline-flex items-center justify-center rounded-2xl border-2 border-emerald-700 bg-white px-7 py-4 text-center font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
             >
-              Entender como funciona
+              Como funciona
             </a>
           </div>
           <p className="mt-4 text-sm font-bold text-slate-700">
