@@ -106,12 +106,11 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             Sem planilha. Sem complicação.
           </p>
           <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Quanto você pode{' '}
-            <span className="text-emerald-700">gastar hoje?</span>
+            Menos aperto,{' '}
+            <span className="text-emerald-700">mais folga.</span>
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
-            Veja suas contas, seus gastos e suas metas em um só lugar. Assim, você decide sem
-            fazer conta toda hora.
+            Contas, gastos e metas num só lugar — e dinheiro no bolso.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
