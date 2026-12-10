@@ -100,19 +100,34 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
 
       {/* Primeira dobra: transformação + simulador como entrada da página. */}
       <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-4 sm:px-8 sm:pt-8">
-        <div className="max-w-3xl">
-          <p className="mb-4 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-emerald-900">
-            Controle financeiro sem planilha complicada
+        <div className="max-w-4xl">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-extrabold text-emerald-900 shadow-sm">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            Seu mês em ordem, sem planilha
           </p>
-          <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-            Pare de chegar no fim do mês sem saber para onde o salário foi.
+          <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+            Hoje, quanto sobra para você{' '}
+            <span className="text-emerald-700">gastar?</span>
           </h1>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
-            Comece pelo simulador: em segundos você vê quanto pode gastar hoje, quanto da renda já
-            está comprometido e se os vencimentos cabem no mês. Depois, o Meu Din Din mantém essa
-            visão atualizada para você.
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
+            Com o Meu Din Din, você enxerga o que é indispensável, o que dá para ajustar e como
+            suas metas estão andando — para decidir o dia sem ficar refazendo contas.
           </p>
-          <p className="mt-3 text-sm font-bold text-slate-700">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#simulador"
+              className="inline-flex items-center justify-center rounded-2xl bg-emerald-700 px-7 py-4 text-center font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+            >
+              Simular meu limite de hoje →
+            </a>
+            <a
+              href="#como-funciona"
+              className="inline-flex items-center justify-center rounded-2xl border-2 border-emerald-700 bg-white px-7 py-4 text-center font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+            >
+              Entender como funciona
+            </a>
+          </div>
+          <p className="mt-4 text-sm font-bold text-slate-700">
             Acesso por {MEU_DIN_DIN_OFFER.fullLabel} · garantia de 7 dias · pagamento via Kiwify
           </p>
         </div>
@@ -139,7 +154,10 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             ))}
           </div>
 
-          <h2 className="mt-16 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">
+          <h2
+            id="como-funciona"
+            className="mt-16 max-w-2xl scroll-mt-6 text-3xl font-black tracking-tight sm:text-4xl"
+          >
             Como funciona
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
