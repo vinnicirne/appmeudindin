@@ -65,7 +65,13 @@ const faqs = [
   ],
 ] as const
 
-export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
+export function LandingPage({
+  checkoutUrl,
+  demoHref = '/demo',
+}: {
+  checkoutUrl: string | null
+  demoHref?: string
+}) {
   return (
     <main className="min-h-screen bg-[#f4fbf7] text-slate-950">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:px-8">
@@ -193,7 +199,7 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
       </section>
 
       {/* Prova secundária: a demo real vem depois do simulador e dos benefícios. */}
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-2">
+      <section id="demo-prova" className="mx-auto grid w-full max-w-6xl scroll-mt-6 items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-2">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-800">
             Quer ver por dentro antes de decidir?
@@ -207,7 +213,7 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             jeito que usaria no Meu Din Din.
           </p>
           <div className="mt-7">
-            <DemoCta label="Abrir a demo sem cadastro" />
+            <DemoCta label="Abrir a demo sem cadastro" href={demoHref} />
           </div>
           <p className="mt-3 text-sm font-medium text-slate-600">
             Nenhum valor da demo é real e nenhum dado seu é coletado nela.
@@ -303,7 +309,7 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             </ul>
             <div className="mt-7 flex flex-col gap-3">
               <CheckoutCta checkoutUrl={checkoutUrl} />
-              <DemoCta label="Ver a demo antes de comprar" />
+              <DemoCta label="Ver a demo antes de comprar" href={demoHref} />
             </div>
             <p className="mt-4 text-sm leading-6 text-slate-600">
               No checkout da Kiwify serão pedidos os dados necessários para o pagamento e para

@@ -58,17 +58,30 @@ export function CheckoutCta({
   )
 }
 
-/** CTA para a demo, preservando as UTMs para a compra a partir dela. */
+/**
+ * CTA para a demo/prova secundária. Na landing, abre /demo preservando as
+ * UTMs; em /demo, aponta para a prévia na própria página (âncora), sem
+ * recarregar a rota nem perder as UTMs da URL atual.
+ */
 export function DemoCta({
   label = 'Ver a demo sem cadastro',
   className = secondaryClass,
+  href = '/demo',
 }: {
   label?: string
   className?: string
+  href?: string
 }) {
   const search = useCurrentSearch()
+  if (href.startsWith('#')) {
+    return (
+      <a href={href} className={className}>
+        {label}
+      </a>
+    )
+  }
   return (
-    <Link href={withUtmParams('/demo', search)} className={className}>
+    <Link href={withUtmParams(href, search)} className={className}>
       {label}
     </Link>
   )
