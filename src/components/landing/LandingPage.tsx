@@ -68,7 +68,7 @@ const faqs = [
 export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
   return (
     <main className="min-h-screen bg-[#f4fbf7] text-slate-950">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2 font-extrabold tracking-tight"
@@ -82,7 +82,26 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
           </span>
           Meu Din Din
         </Link>
-        <nav className="flex items-center gap-2 text-sm font-bold" aria-label="Acesso">
+        <nav
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap text-sm font-bold text-slate-700 lg:order-2 lg:w-auto lg:overflow-visible"
+          aria-label="Navegação da página"
+        >
+          {[
+            ['Como funciona', '#como-funciona'],
+            ['Recursos', '#recursos'],
+            ['Simulador', '#simulador'],
+            ['Dúvidas', '#duvidas'],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="rounded-full px-3 py-2 underline-offset-4 hover:bg-emerald-50 hover:text-emerald-900 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <nav className="order-2 flex items-center gap-2 text-sm font-bold lg:order-3" aria-label="Acesso">
           <Link
             className="rounded-full px-3 py-2 text-emerald-900 underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700"
             href="/login"
@@ -100,30 +119,47 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
 
       {/* Primeira dobra: transformação + simulador como entrada da página. */}
       <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-4 sm:px-8 sm:pt-8">
-        <div className="max-w-3xl">
-          <p className="mb-4 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-emerald-900">
-            Controle financeiro sem planilha complicada
+        <div className="max-w-4xl">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-extrabold text-emerald-900 shadow-sm">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            Sem planilha. Sem complicação.
           </p>
-          <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-            Pare de chegar no fim do mês sem saber para onde o salário foi.
+          <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+            Menos aperto,{' '}
+            <span className="text-emerald-700">mais folga.</span>
           </h1>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
-            Comece pelo simulador: em segundos você vê quanto pode gastar hoje, quanto da renda já
-            está comprometido e se os vencimentos cabem no mês. Depois, o Meu Din Din mantém essa
-            visão atualizada para você.
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
+            Contas, gastos e metas num só lugar — e o melhor: dinheiro no bolso.
           </p>
-          <p className="mt-3 text-sm font-bold text-slate-700">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#simulador"
+              className="inline-flex items-center justify-center rounded-2xl bg-emerald-700 px-7 py-4 text-center font-extrabold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+            >
+              Começar agora →
+            </a>
+            <a
+              href="#como-funciona"
+              className="inline-flex items-center justify-center rounded-2xl border-2 border-emerald-700 bg-white px-7 py-4 text-center font-extrabold text-emerald-900 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+            >
+              Como funciona
+            </a>
+          </div>
+          <p className="mt-4 text-sm font-bold text-slate-700">
             Acesso por {MEU_DIN_DIN_OFFER.fullLabel} · garantia de 7 dias · pagamento via Kiwify
           </p>
         </div>
 
-        <div className="mt-8" id="simulador">
+        <div className="mt-8 scroll-mt-6" id="simulador">
           <MoneySimulator checkoutUrl={checkoutUrl} />
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section id="recursos" className="scroll-mt-6 bg-white py-16">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+          <p className="mb-3 text-xs font-extrabold uppercase tracking-wide text-emerald-800">
+            Recursos
+          </p>
           <h2 className="max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">
             O simulador mostra o hoje. O Meu Din Din organiza o mês inteiro.
           </h2>
@@ -139,7 +175,10 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             ))}
           </div>
 
-          <h2 className="mt-16 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">
+          <h2
+            id="como-funciona"
+            className="mt-16 max-w-2xl scroll-mt-6 text-3xl font-black tracking-tight sm:text-4xl"
+          >
             Como funciona
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -275,8 +314,8 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Perguntas frequentes</h2>
+      <section id="duvidas" className="mx-auto w-full max-w-6xl scroll-mt-6 px-5 py-16 sm:px-8">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Dúvidas frequentes</h2>
         <div className="mt-8 grid gap-3 lg:grid-cols-2">
           {faqs.map(([question, answer]) => (
             <details key={question} className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
