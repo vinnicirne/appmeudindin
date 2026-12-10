@@ -68,7 +68,7 @@ const faqs = [
 export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
   return (
     <main className="min-h-screen bg-[#f4fbf7] text-slate-950">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2 font-extrabold tracking-tight"
@@ -82,7 +82,26 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
           </span>
           Meu Din Din
         </Link>
-        <nav className="flex items-center gap-2 text-sm font-bold" aria-label="Acesso">
+        <nav
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap text-sm font-bold text-slate-700 lg:order-2 lg:w-auto lg:overflow-visible"
+          aria-label="Navegação da página"
+        >
+          {[
+            ['Como funciona', '#como-funciona'],
+            ['Recursos', '#recursos'],
+            ['Simulador', '#simulador'],
+            ['Dúvidas', '#duvidas'],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="rounded-full px-3 py-2 underline-offset-4 hover:bg-emerald-50 hover:text-emerald-900 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <nav className="order-2 flex items-center gap-2 text-sm font-bold lg:order-3" aria-label="Acesso">
           <Link
             className="rounded-full px-3 py-2 text-emerald-900 underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700"
             href="/login"
@@ -131,13 +150,16 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
           </p>
         </div>
 
-        <div className="mt-8" id="simulador">
+        <div className="mt-8 scroll-mt-6" id="simulador">
           <MoneySimulator checkoutUrl={checkoutUrl} />
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section id="recursos" className="scroll-mt-6 bg-white py-16">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+          <p className="mb-3 text-xs font-extrabold uppercase tracking-wide text-emerald-800">
+            Recursos
+          </p>
           <h2 className="max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">
             O simulador mostra o hoje. O Meu Din Din organiza o mês inteiro.
           </h2>
@@ -292,8 +314,8 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
-        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Perguntas frequentes</h2>
+      <section id="duvidas" className="mx-auto w-full max-w-6xl scroll-mt-6 px-5 py-16 sm:px-8">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Dúvidas frequentes</h2>
         <div className="mt-8 grid gap-3 lg:grid-cols-2">
           {faqs.map(([question, answer]) => (
             <details key={question} className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
