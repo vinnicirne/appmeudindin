@@ -106,11 +106,11 @@ export function LandingPage({ checkoutUrl }: { checkoutUrl: string | null }) {
             Sem planilha. Sem complicação.
           </p>
           <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Menos aperto,{' '}
-            <span className="text-emerald-700">mais folga.</span>
+            Quanto você pode{' '}
+            <span className="text-emerald-700">gastar hoje?</span>
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl sm:leading-9">
-            Contas, gastos e metas num só lugar — e dinheiro no bolso.
+            Menos aperto, mais folga: contas, gastos e metas num só lugar e dinheiro no bolso.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a
