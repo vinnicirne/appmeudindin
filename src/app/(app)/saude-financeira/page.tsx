@@ -4,6 +4,13 @@ import { createClient } from '@/utils/supabase/server'
 import { formatDateBR } from '@/lib/dateUtils'
 import { buildFinancialDiagnosis, type DiagnosisTransaction } from '@/lib/financialDiagnosis'
 import { currentReportPeriod } from '@/lib/spendingReport'
+import {
+  buildCategorySpending,
+  recentSpendingMonths,
+  resolveSpendingMonth,
+  spendingMonthPeriod,
+} from '@/lib/categorySpending'
+import CategoryPieChart from './CategoryPieChart'
 
 export const metadata = {
   title: 'Saúde Financeira | Meu DinDin',
@@ -18,18 +25,42 @@ function todayInSaoPaulo() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', dateStyle: 'short' }).format(new Date())
 }
 
-export default async function FinancialHealthPage() {
+const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthShortName = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+
+function monthLabel(month: string) {
+  return monthName.format(new Date(`${month}-01T00:00:00Z`))
+}
+
+export default async function FinancialHealthPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const referenceDate = todayInSaoPaulo()
   const period = currentReportPeriod(referenceDate)
+  const currentMonth = referenceDate.slice(0, 7)
+  const requestedMonth = (await searchParams).mes
+  const spendingMonth = resolveSpendingMonth(
+    typeof requestedMonth === 'string' ? requestedMonth : undefined,
+    currentMonth,
+  )
+  const spendingPeriod = spendingMonthPeriod(spendingMonth)
 
-  const [monthTx, pendingTx, categories, budgets, goals, vaults, vaultTransactions] = await Promise.all([
+  const [monthTx, spendingTx, pendingTx, categories, budgets, goals, vaults, vaultTransactions] = await Promise.all([
     supabase.from('transactions').select(transactionColumns)
       .eq('user_id', user.id).gte('date', period.start).lte('date', period.end)
       .order('date', { ascending: true }).limit(2000),
+    spendingMonth === currentMonth
+      ? Promise.resolve(null)
+      : supabase.from('transactions').select(transactionColumns)
+        .eq('user_id', user.id).eq('type', 'EXPENSE')
+        .gte('date', spendingPeriod.start).lte('date', spendingPeriod.end)
+        .order('date', { ascending: true }).limit(2000),
     supabase.from('transactions').select(transactionColumns)
       .eq('user_id', user.id).or('is_paid.eq.false,is_paid.is.null')
       .order('date', { ascending: true }).limit(1000),
@@ -60,6 +91,18 @@ export default async function FinancialHealthPage() {
     goals: goals.data ?? [],
     vaults: (vaults.data ?? []).map(vault => ({ name: vault.name, balance: vaultBalances.get(vault.id) ?? 0 })),
   })
+  const categorySpending = buildCategorySpending(
+    (spendingTx?.data ?? monthTx.data ?? []) as DiagnosisTransaction[],
+    categories.data ?? [],
+  )
+  const spendingMonths = recentSpendingMonths(currentMonth).map(month => ({
+    month,
+    label: month === currentMonth
+      ? 'Este mês'
+      : monthShortName.format(new Date(`${month}-01T00:00:00Z`)).replace('.', ''),
+    href: month === currentMonth ? '/saude-financeira' : `/saude-financeira?mes=${month}`,
+    selected: month === spendingMonth,
+  }))
   const { metrics } = diagnosis
   const bills = [
     ...diagnosis.overdue.map(bill => ({ ...bill, overdue: true })),
@@ -161,28 +204,11 @@ export default async function FinancialHealthPage() {
 
       <section className="grid gap-4 lg:grid-cols-2">
         <div className={cardClass}>
-          <h2 className="font-bold">Maiores vazamentos do mês</h2>
-          {diagnosis.topExpenses.length ? (
-            <ol className="mt-4 grid gap-4">
-              {diagnosis.topExpenses.map((item, index) => (
-                <li key={item.categoryId}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-medium">{index + 1}. {item.label}</span>
-                    <strong className="shrink-0">{money.format(item.amount)}</strong>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                    <div className="h-full rounded-full bg-amber-500" style={{ width: `${item.shareOfExpenses * 100}%` }} />
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {percent.format(item.shareOfExpenses)} das despesas
-                    {item.shareOfIncome === null ? '' : ` · ${percent.format(item.shareOfIncome)} da renda`}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">Nenhuma despesa registrada neste mês.</p>
-          )}
+          <CategoryPieChart
+            spending={categorySpending}
+            monthLabel={monthLabel(spendingMonth)}
+            months={spendingMonths}
+          />
         </div>
 
         <div className={cardClass}>
